@@ -1,0 +1,22 @@
+{
+  "charge": "one sentence: what the defendant is accused of",
+  "opening": "ruler's opening speech",
+  "accusation": "accuser's speech",
+  "defense": "defendant's speech",
+  "jury": [
+    { "clan_id": "exactly as given", "speech": "string", "vote": "convict | acquit | neutral", "strength": 2 }
+  ],
+  "ruler": {
+    "verdict": "convict | acquit",
+    "penalty": "fine | relation | renown | fief | expel | none",
+    "amount": 0,
+    "destination": "ruler | houses | victim",
+    "victim_clan_id": "only with destination victim: clan_id of the injured house",
+    "compensation_reason": "only with destination victim: one sentence",
+    "fief_id": "only with penalty fief: id from the defendant's fiefs",
+    "pronouncement": "ruler's closing speech"
+  },
+  "relation_effects": [
+    { "from": "ruler | accuser | defendant | clan_id", "to": "ruler | accuser | defendant | clan_id", "change": -2, "why": "a few words" }
+  ]
+}

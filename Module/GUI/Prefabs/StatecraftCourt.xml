@@ -1,0 +1,187 @@
+<!--
+  Statecraft: court session screen. Data source: Statecraft.UI.CourtVM.
+  Left: the seats (ruler, accuser, defendant, jury) with portraits and votes. Center: the session as a chat.
+  Bottom: the player's turn (speech, vote, or the ruler's decision). Brushes/sprites are the game's own popup assets.
+-->
+<Prefab>
+  <Constants>
+    <Constant Name="Popup.CloseButton.Width" BrushLayer="Default" BrushName="Popup.CloseButton" BrushValueType="Width" />
+    <Constant Name="Popup.CloseButton.Height" BrushLayer="Default" BrushName="Popup.CloseButton" BrushValueType="Height" />
+  </Constants>
+  <Window>
+    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#000000FF" AlphaFactor="0.7">
+      <Children>
+
+        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="1600" SuggestedHeight="960" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <Children>
+            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="StdAssets\Popup\canvas" />
+
+            <!-- Title and charge -->
+            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="45" MarginTop="15" MarginLeft="40" MarginRight="40" Brush="Popup.Title.Text" Text="@TitleText" />
+            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="52" MarginTop="60" MarginLeft="60" MarginRight="60" Brush="Popup.Description.Text" Brush.FontSize="18" Brush.TextHorizontalAlignment="Center" Brush.FontColor="#F4E1C4FF" Text="@ChargeText" />
+            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="23" MarginTop="112" Sprite="StdAssets\Popup\divider" />
+
+            <!-- ── Left: seats ── -->
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="330" MarginTop="140" MarginBottom="250" MarginLeft="30" Sprite="BlankWhiteSquare_9" Color="#00000055">
+              <Children>
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="30" MarginTop="6" Brush="Popup.Description.Text" Brush.FontSize="18" Brush.TextHorizontalAlignment="Center" Brush.FontColor="#F4E1C4FF" Text="@SeatsHeader" />
+                <ScrollablePanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginTop="40" MarginBottom="6" MarginLeft="6" MarginRight="6" AutoHideScrollBars="true" ClipRect="SeatClip" InnerPanel="SeatClip\SeatList">
+                  <Children>
+                    <Widget Id="SeatClip" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ClipContents="true">
+                      <Children>
+                        <ListPanel Id="SeatList" DataSource="{Seats}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom">
+                          <ItemTemplate>
+                            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="66" MarginBottom="4">
+                              <Children>
+                                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#3A2A1A88" IsVisible="@IsPlayer" />
+                                <ImageIdentifierWidget DataSource="{Portrait}" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="80" SuggestedHeight="60" VerticalAlignment="Center" MarginLeft="2" AdditionalArgs="@AdditionalArgs" ImageId="@Id" TextureProviderName="@TextureProviderName" IsEnabled="false" />
+                                <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="90" StackLayout.LayoutMethod="VerticalTopToBottom">
+                                  <Children>
+                                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Brush="Popup.Description.Text" Brush.FontSize="16" Brush.TextHorizontalAlignment="Left" Brush.FontColor="#F4E1C4FF" Text="@NameText" />
+                                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Brush="Popup.Description.Text" Brush.FontSize="13" Brush.TextHorizontalAlignment="Left" Brush.FontColor="#C8BBA5FF" Text="@RoleText" />
+                                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Brush="Popup.Description.Text" Brush.FontSize="14" Brush.TextHorizontalAlignment="Left" Brush.FontColor="#E8806BFF" Text="@VoteText" IsVisible="@IsConvict" />
+                                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Brush="Popup.Description.Text" Brush.FontSize="14" Brush.TextHorizontalAlignment="Left" Brush.FontColor="#B9E0A5FF" Text="@VoteText" IsVisible="@IsAcquit" />
+                                  </Children>
+                                </ListPanel>
+                              </Children>
+                            </Widget>
+                          </ItemTemplate>
+                        </ListPanel>
+                      </Children>
+                    </Widget>
+                  </Children>
+                </ScrollablePanel>
+              </Children>
+            </Widget>
+
+            <!-- ── Center: the session ── -->
+            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginTop="140" MarginBottom="250" MarginLeft="375" MarginRight="30" Sprite="scrollable_field_9">
+              <Children>
+                <ScrollablePanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="10" MarginRight="30" MarginTop="10" MarginBottom="10" AutoHideScrollBars="true" ClipRect="LineClip" InnerPanel="LineClip\LineList" VerticalScrollbar="..\LineScrollbar">
+                  <Children>
+                    <Widget Id="LineClip" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ClipContents="true">
+                      <Children>
+                        <ListPanel Id="LineList" DataSource="{Lines}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom">
+                          <ItemTemplate>
+                            <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginBottom="12" StackLayout.LayoutMethod="HorizontalLeftToRight">
+                              <Children>
+                                <ImageIdentifierWidget DataSource="{Portrait}" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="80" SuggestedHeight="60" VerticalAlignment="Top" AdditionalArgs="@AdditionalArgs" ImageId="@Id" TextureProviderName="@TextureProviderName" IsEnabled="false" />
+                                <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginLeft="12" StackLayout.LayoutMethod="VerticalTopToBottom">
+                                  <Children>
+                                    <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="HorizontalLeftToRight">
+                                      <Children>
+                                        <TextWidget WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" Brush="Popup.Description.Text" Brush.FontSize="17" Brush.TextHorizontalAlignment="Left" Brush.FontColor="#F4E1C4FF" Text="@NameText" />
+                                        <TextWidget WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" MarginLeft="12" Brush="Popup.Description.Text" Brush.FontSize="16" Brush.FontColor="#E8806BFF" Text="@VoteText" IsVisible="@IsConvict" />
+                                        <TextWidget WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" MarginLeft="12" Brush="Popup.Description.Text" Brush.FontSize="16" Brush.FontColor="#B9E0A5FF" Text="@VoteText" IsVisible="@IsAcquit" />
+                                        <TextWidget WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" MarginLeft="12" Brush="Popup.Description.Text" Brush.FontSize="16" Brush.FontColor="#C8BBA5FF" Text="@VoteText" IsVisible="@IsNeutral" />
+                                      </Children>
+                                    </ListPanel>
+                                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginTop="3" Brush="Popup.Description.Text" Brush.FontSize="16" Brush.TextHorizontalAlignment="Left" Text="@Text" />
+                                  </Children>
+                                </ListPanel>
+                              </Children>
+                            </ListPanel>
+                          </ItemTemplate>
+                        </ListPanel>
+                      </Children>
+                    </Widget>
+                  </Children>
+                </ScrollablePanel>
+                <ScrollbarWidget Id="LineScrollbar" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="8" HorizontalAlignment="Right" VerticalAlignment="Top" MarginRight="12" MarginTop="12" MarginBottom="12" AlignmentAxis="Vertical" Handle="LineScrollbarHandle" MaxValue="100" MinValue="0">
+                  <Children>
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="4" HorizontalAlignment="Center" Sprite="BlankWhiteSquare_9" Color="#5A4033FF" AlphaFactor="0.5" />
+                    <ImageWidget Id="LineScrollbarHandle" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedHeight="10" SuggestedWidth="10" HorizontalAlignment="Center" Brush="FaceGen.Scrollbar.Handle" />
+                  </Children>
+                </ScrollbarWidget>
+              </Children>
+            </Widget>
+
+            <!-- ── Bottom: status, result, the player's turn ── -->
+            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="235" VerticalAlignment="Bottom" MarginBottom="8" MarginLeft="30" MarginRight="30">
+              <Children>
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="26" Brush="Popup.Description.Text" Brush.FontSize="17" Brush.TextHorizontalAlignment="Center" Brush.FontColor="#E6C36AFF" Text="@StatusText" />
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="110" MarginTop="28" Brush="Popup.Description.Text" Brush.FontSize="18" Brush.TextHorizontalAlignment="Center" Brush.FontColor="#F4E1C4FF" Text="@ResultText" IsVisible="@IsResolved" />
+
+                <!-- Player's turn -->
+                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="200" MarginTop="28" IsVisible="@IsInputVisible">
+                  <Children>
+                    <!-- Ruling controls (ruler) -->
+                    <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="42" StackLayout.LayoutMethod="HorizontalLeftToRight" IsVisible="@IsRulingVisible">
+                      <Children>
+                        <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="250" SuggestedHeight="40" Brush="Popup.Done.Button.NineGrid" Command.Click="ExecuteToggleVerdict">
+                          <Children><TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Brush.FontSize="16" Text="@VerdictText" /></Children>
+                        </ButtonWidget>
+                        <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="320" SuggestedHeight="40" MarginLeft="10" Brush="Popup.Done.Button.NineGrid" Command.Click="ExecuteNextPenalty" IsVisible="@IsPenaltyVisible">
+                          <Children><TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Brush.FontSize="16" Text="@PenaltyText" /></Children>
+                        </ButtonWidget>
+                        <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="StretchToParent" MarginLeft="10" StackLayout.LayoutMethod="HorizontalLeftToRight" IsVisible="@IsAmountVisible">
+                          <Children>
+                            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="40" SuggestedHeight="40" Brush="Popup.Done.Button.NineGrid" Command.Click="ExecuteAmountDown">
+                              <Children><TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Brush.FontSize="20" Text="-" /></Children>
+                            </ButtonWidget>
+                            <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="200" HeightSizePolicy="StretchToParent" Brush="Popup.Description.Text" Brush.FontSize="16" Brush.TextHorizontalAlignment="Center" Text="@AmountText" />
+                            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="40" SuggestedHeight="40" Brush="Popup.Done.Button.NineGrid" Command.Click="ExecuteAmountUp">
+                              <Children><TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Brush.FontSize="20" Text="+" /></Children>
+                            </ButtonWidget>
+                          </Children>
+                        </ListPanel>
+                        <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="340" SuggestedHeight="40" MarginLeft="10" Brush="Popup.Done.Button.NineGrid" Command.Click="ExecuteNextDestination" IsVisible="@IsDestinationVisible">
+                          <Children><TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Brush.FontSize="16" Text="@DestinationText" /></Children>
+                        </ButtonWidget>
+                      </Children>
+                    </ListPanel>
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="22" MarginTop="44" Brush="Popup.Description.Text" Brush.FontSize="14" Brush.TextHorizontalAlignment="Left" Brush.FontColor="#C8BBA5FF" Text="@RulingHint" IsVisible="@IsRulingVisible" />
+
+                    <!-- Vote (juror) -->
+                    <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="42" StackLayout.LayoutMethod="HorizontalLeftToRight" IsVisible="@IsVoteVisible">
+                      <Children>
+                        <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="180" SuggestedHeight="40" Brush="Popup.Done.Button.NineGrid" Command.Click="ExecuteVoteConvict">
+                          <Children><TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Brush.FontSize="16" Text="@ConvictText" /></Children>
+                        </ButtonWidget>
+                        <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="30" HeightSizePolicy="StretchToParent" Brush="Popup.Description.Text" Brush.FontSize="22" Brush.FontColor="#E8806BFF" Text="(x)" IsVisible="@VoteConvict" />
+                        <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="180" SuggestedHeight="40" MarginLeft="10" Brush="Popup.Done.Button.NineGrid" Command.Click="ExecuteVoteAcquit">
+                          <Children><TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Brush.FontSize="16" Text="@AcquitText" /></Children>
+                        </ButtonWidget>
+                        <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="30" HeightSizePolicy="StretchToParent" Brush="Popup.Description.Text" Brush.FontSize="22" Brush.FontColor="#B9E0A5FF" Text="(x)" IsVisible="@VoteAcquit" />
+                        <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="180" SuggestedHeight="40" MarginLeft="10" Brush="Popup.Done.Button.NineGrid" Command.Click="ExecuteVoteNeutral">
+                          <Children><TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Brush.FontSize="16" Text="@NeutralText" /></Children>
+                        </ButtonWidget>
+                        <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="30" HeightSizePolicy="StretchToParent" Brush="Popup.Description.Text" Brush.FontSize="22" Brush.FontColor="#C8BBA5FF" Text="(x)" IsVisible="@VoteNeutral" />
+                      </Children>
+                    </ListPanel>
+
+                    <!-- Text box -->
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="24" MarginTop="70" Brush="Popup.Description.Text" Brush.FontSize="16" Brush.TextHorizontalAlignment="Left" Brush.FontColor="#F4E1C4FF" Text="@InputTitle" />
+                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="60" MarginTop="96" MarginRight="430" Sprite="General\CharacterCreation\name_input_area">
+                      <Children>
+                        <EditableTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="14" MarginRight="14" MarginTop="10" MarginBottom="10" Brush="Review.NameInput.Text" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" RealText="@InputText" MaxLength="@MaxChars" />
+                      </Children>
+                    </Widget>
+                    <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="90" HeightSizePolicy="Fixed" SuggestedHeight="60" MarginTop="96" HorizontalAlignment="Right" MarginRight="335" Brush="Popup.Description.Text" Brush.FontSize="14" Brush.FontColor="#C8BBA5FF" Text="@CharCountText" />
+                    <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="160" SuggestedHeight="56" MarginTop="98" HorizontalAlignment="Right" MarginRight="170" Brush="Popup.Done.Button.NineGrid" Command.Click="ExecuteSubmit" IsEnabled="@CanSubmit">
+                      <Children><TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Brush.FontSize="18" Text="@SubmitText" /></Children>
+                    </ButtonWidget>
+                    <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="160" SuggestedHeight="56" MarginTop="98" HorizontalAlignment="Right" Brush="Popup.Cancel.Button" Command.Click="ExecuteAbstain" IsVisible="@CanAbstain">
+                      <Children><TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Brush.FontSize="18" Text="@AbstainText" /></Children>
+                    </ButtonWidget>
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="22" MarginTop="160" Brush="Popup.Description.Text" Brush.FontSize="14" Brush.TextHorizontalAlignment="Left" Brush.FontColor="#E8806BFF" Text="@ErrorText" />
+                  </Children>
+                </Widget>
+              </Children>
+            </Widget>
+
+            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="frame_9" ExtendLeft="18" ExtendTop="18" ExtendRight="18" ExtendBottom="18" IsEnabled="false" />
+          </Children>
+        </Widget>
+
+        <!-- X button (top-right of the panel) -->
+        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="!Popup.CloseButton.Width" SuggestedHeight="!Popup.CloseButton.Height" HorizontalAlignment="Center" VerticalAlignment="Center" MarginLeft="1585" MarginBottom="935">
+          <Children>
+            <ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.CloseButton" Command.Click="ExecuteClose" />
+          </Children>
+        </Widget>
+
+      </Children>
+    </Widget>
+  </Window>
+</Prefab>

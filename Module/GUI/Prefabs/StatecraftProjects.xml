@@ -1,0 +1,139 @@
+<!--
+  Statecraft: "Projetos da vila" panel. Data source: Statecraft.UI.VillageProjectsVM.
+  @Name   = property of the ViewModel;  {Projects} = list (each item is a ProjectRowVM);  Command.Click = method.
+  Brushes and sprites are the game's own popup assets (Native/GUI), so the panel follows the vanilla look.
+-->
+<Prefab>
+  <Constants>
+    <Constant Name="Popup.CloseButton.Width" BrushLayer="Default" BrushName="Popup.CloseButton" BrushValueType="Width" />
+    <Constant Name="Popup.CloseButton.Height" BrushLayer="Default" BrushName="Popup.CloseButton" BrushValueType="Height" />
+  </Constants>
+  <Window>
+    <!-- Dim background -->
+    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#000000FF" AlphaFactor="0.7">
+      <Children>
+
+        <!-- Panel -->
+        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="1560" SuggestedHeight="900" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <Children>
+            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="StdAssets\Popup\canvas" />
+
+            <!-- Title -->
+            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="45" MarginTop="15" MarginLeft="40" MarginRight="40" Brush="Popup.Title.Text" Text="@TitleText" />
+
+            <!-- Village / player info -->
+            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="30" MarginTop="62" MarginLeft="40" MarginRight="40" Brush="Popup.Description.Text" Brush.FontSize="18" Brush.TextHorizontalAlignment="Center" Text="@InfoText" />
+
+            <!-- Projects already in this village -->
+            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="88" MarginTop="98" MarginLeft="40" MarginRight="40" Sprite="BlankWhiteSquare_9" Color="#00000055">
+              <Children>
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="12" MarginRight="12" MarginTop="6" MarginBottom="6" Brush="Popup.Description.Text" Brush.FontSize="16" Brush.TextVerticalAlignment="Top" Text="@ActiveText" />
+              </Children>
+            </Widget>
+
+            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="23" MarginTop="190" Sprite="StdAssets\Popup\divider" />
+
+            <!-- Column headers -->
+            <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="30" MarginTop="215" MarginLeft="40" MarginRight="60" StackLayout.LayoutMethod="HorizontalLeftToRight">
+              <Children>
+                <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="288" HeightSizePolicy="StretchToParent" Brush="Popup.Description.Text" Brush.FontSize="18" Brush.FontColor="#F4E1C4FF" Text="@ProjectHeader" />
+                <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="150" HeightSizePolicy="StretchToParent" MarginLeft="10" Brush="Popup.Description.Text" Brush.FontSize="18" Brush.FontColor="#F4E1C4FF" Text="@CostHeader" IsVisible="@ShowCost" />
+                <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="200" HeightSizePolicy="StretchToParent" MarginLeft="10" Brush="Popup.Description.Text" Brush.FontSize="18" Brush.FontColor="#F4E1C4FF" Text="@GainHeader" IsVisible="@ShowGain" />
+                <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="215" HeightSizePolicy="StretchToParent" MarginLeft="10" Brush="Popup.Description.Text" Brush.FontSize="18" Brush.FontColor="#F4E1C4FF" Text="@PositiveHeader" IsVisible="@ShowPositive" />
+                <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="205" HeightSizePolicy="StretchToParent" MarginLeft="10" Brush="Popup.Description.Text" Brush.FontSize="18" Brush.FontColor="#F4E1C4FF" Text="@NegativeHeader" IsVisible="@ShowNegative" />
+                <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="180" HeightSizePolicy="StretchToParent" MarginLeft="10" Brush="Popup.Description.Text" Brush.FontSize="18" Brush.FontColor="#F4E1C4FF" Text="@AiHeader" IsVisible="@ShowAiRule" />
+              </Children>
+            </ListPanel>
+
+            <!-- Scrollable list of projects -->
+            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginTop="250" MarginBottom="125" MarginLeft="30" MarginRight="30" Sprite="scrollable_field_9">
+              <Children>
+                <ScrollablePanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="10" MarginRight="30" MarginTop="10" MarginBottom="10" AutoHideScrollBars="true" ClipRect="ClipRect" InnerPanel="ClipRect\ProjectList" VerticalScrollbar="..\VerticalScrollbar">
+                  <Children>
+                    <Widget Id="ClipRect" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ClipContents="true">
+                      <Children>
+                        <ListPanel Id="ProjectList" DataSource="{Projects}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom">
+                          <ItemTemplate>
+
+                            <!-- One project. FIXED height: a StretchToParent background inside a CoverChildren row
+                                 makes Gauntlet grow the row to the whole list. -->
+                            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="118" MarginBottom="6">
+                              <Children>
+                                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#00000066" />
+                                <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginTop="8" MarginBottom="8" MarginLeft="8" StackLayout.LayoutMethod="HorizontalLeftToRight">
+                                  <Children>
+
+                                    <!-- Name, description, availability -->
+                                    <ListPanel WidthSizePolicy="Fixed" SuggestedWidth="280" HeightSizePolicy="StretchToParent" StackLayout.LayoutMethod="VerticalTopToBottom">
+                                      <Children>
+                                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Brush="Popup.Description.Text" Brush.FontSize="20" Brush.FontColor="#F4E1C4FF" Text="@NameText" />
+                                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginTop="2" Brush="Popup.Description.Text" Brush.FontSize="14" Brush.FontColor="#C8BBA5FF" Text="@DescriptionText" />
+                                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginTop="4" Brush="Popup.Description.Text" Brush.FontSize="14" Brush.FontColor="#B9E0A5FF" Text="@StatusText" IsVisible="@CanInvest" />
+                                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginTop="4" Brush="Popup.Description.Text" Brush.FontSize="14" Brush.FontColor="#E8806BFF" Text="@StatusText" IsHidden="@CanInvest" />
+                                      </Children>
+                                    </ListPanel>
+
+                                    <ListPanel WidthSizePolicy="Fixed" SuggestedWidth="150" HeightSizePolicy="StretchToParent" MarginLeft="10" StackLayout.LayoutMethod="VerticalTopToBottom" IsVisible="@ShowCost">
+                                      <Children>
+                                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Brush="Popup.Description.Text" Brush.FontSize="15" Brush.TextVerticalAlignment="Top" Text="@CostText" />
+                                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginTop="3" Brush="Popup.Description.Text" Brush.FontSize="14" Brush.TextVerticalAlignment="Top" Brush.FontColor="#E6C36AFF" Text="@PaybackText" />
+                                      </Children>
+                                    </ListPanel>
+                                    <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="200" HeightSizePolicy="StretchToParent" MarginLeft="10" Brush="Popup.Description.Text" Brush.FontSize="15" Brush.TextVerticalAlignment="Top" Brush.FontColor="#B9E0A5FF" Text="@GainText" IsVisible="@ShowGain" />
+                                    <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="215" HeightSizePolicy="StretchToParent" MarginLeft="10" Brush="Popup.Description.Text" Brush.FontSize="15" Brush.TextVerticalAlignment="Top" Brush.FontColor="#B9E0A5FF" Text="@PositiveText" IsVisible="@ShowPositive" />
+                                    <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="205" HeightSizePolicy="StretchToParent" MarginLeft="10" Brush="Popup.Description.Text" Brush.FontSize="15" Brush.TextVerticalAlignment="Top" Brush.FontColor="#E8A58FFF" Text="@NegativeText" IsVisible="@ShowNegative" />
+                                    <TextWidget WidthSizePolicy="Fixed" SuggestedWidth="180" HeightSizePolicy="StretchToParent" MarginLeft="10" Brush="Popup.Description.Text" Brush.FontSize="14" Brush.TextVerticalAlignment="Top" Brush.FontColor="#C8BBA5FF" Text="@AiText" IsVisible="@ShowAiRule" />
+
+                                    <!-- Invest -->
+                                    <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="120" SuggestedHeight="46" MarginLeft="12" VerticalAlignment="Center" Brush="Popup.Done.Button.NineGrid" Command.Click="ExecuteInvest" IsEnabled="@CanInvest">
+                                      <Children>
+                                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Brush.FontSize="18" Text="@InvestText" />
+                                      </Children>
+                                    </ButtonWidget>
+
+                                  </Children>
+                                </ListPanel>
+                              </Children>
+                            </Widget>
+
+                          </ItemTemplate>
+                        </ListPanel>
+                      </Children>
+                    </Widget>
+                  </Children>
+                </ScrollablePanel>
+
+                <ScrollbarWidget Id="VerticalScrollbar" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="8" HorizontalAlignment="Right" VerticalAlignment="Top" MarginRight="12" MarginTop="12" MarginBottom="12" AlignmentAxis="Vertical" Handle="VerticalScrollbarHandle" MaxValue="100" MinValue="0">
+                  <Children>
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="4" HorizontalAlignment="Center" Sprite="BlankWhiteSquare_9" Color="#5A4033FF" AlphaFactor="0.5" />
+                    <ImageWidget Id="VerticalScrollbarHandle" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedHeight="10" SuggestedWidth="10" HorizontalAlignment="Center" Brush="FaceGen.Scrollbar.Handle" />
+                  </Children>
+                </ScrollbarWidget>
+              </Children>
+            </Widget>
+
+            <!-- Footer -->
+            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="28" VerticalAlignment="Bottom" MarginBottom="88" MarginLeft="40" MarginRight="40" Brush="Popup.Description.Text" Brush.FontSize="15" Brush.TextHorizontalAlignment="Center" Brush.FontColor="#C8BBA5FF" Text="@FooterText" />
+
+            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="240" SuggestedHeight="64" HorizontalAlignment="Center" VerticalAlignment="Bottom" MarginBottom="14" Brush="Popup.Done.Button.NineGrid" Command.Click="ExecuteClose">
+              <Children>
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Text="@CloseText" />
+              </Children>
+            </ButtonWidget>
+
+            <!-- Frame -->
+            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="frame_9" ExtendLeft="18" ExtendTop="18" ExtendRight="18" ExtendBottom="18" IsEnabled="false" />
+          </Children>
+        </Widget>
+
+        <!-- X button (top-right corner of the panel) -->
+        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="!Popup.CloseButton.Width" SuggestedHeight="!Popup.CloseButton.Height" HorizontalAlignment="Center" VerticalAlignment="Center" MarginLeft="1545" MarginBottom="875">
+          <Children>
+            <ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.CloseButton" Command.Click="ExecuteClose" />
+          </Children>
+        </Widget>
+
+      </Children>
+    </Widget>
+  </Window>
+</Prefab>

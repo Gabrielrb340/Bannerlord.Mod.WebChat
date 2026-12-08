@@ -1,0 +1,45 @@
+<Project>
+  <!--
+    Game assemblies referenced straight from the installation (Private=false via Directory.Build.props).
+    Referencing the installed copy guarantees we compile against exactly the version in use (v1.5.7),
+    instead of a reference NuGet package that may lag behind the game.
+  -->
+  <ItemGroup>
+    <!-- Base: Library (utilities, ViewModel, InformationManager), Core (items, Game), Localization (TextObject) -->
+    <Reference Include="$(GameBin)\TaleWorlds.Library.dll" />
+    <Reference Include="$(GameBin)\TaleWorlds.Core.dll" />
+    <Reference Include="$(GameBin)\TaleWorlds.Localization.dll" />
+    <Reference Include="$(GameBin)\TaleWorlds.ObjectSystem.dll" />
+    <Reference Include="$(GameBin)\TaleWorlds.SaveSystem.dll" />
+    <Reference Include="$(GameBin)\TaleWorlds.ModuleManager.dll" />
+    <Reference Include="$(GameBin)\TaleWorlds.LinQuick.dll" />
+    <Reference Include="$(GameBin)\TaleWorlds.Engine.dll" />
+    <Reference Include="$(GameBin)\TaleWorlds.InputSystem.dll" />
+    <Reference Include="$(GameBin)\TaleWorlds.ScreenSystem.dll" />
+
+    <!-- MBSubModuleBase lives here -->
+    <Reference Include="$(GameBin)\TaleWorlds.MountAndBlade.dll" />
+
+    <!-- Campaign: Village, Clan, Hero, CampaignBehaviorBase, CampaignEvents, GameModels -->
+    <Reference Include="$(GameBin)\TaleWorlds.CampaignSystem.dll" />
+    <Reference Include="$(GameBin)\TaleWorlds.CampaignSystem.ViewModelCollection.dll" />
+    <Reference Include="$(GameBin)\TaleWorlds.Core.ViewModelCollection.dll" />
+
+    <!-- Gauntlet UI (step 6) -->
+    <Reference Include="$(GameBin)\TaleWorlds.GauntletUI.dll" />
+    <Reference Include="$(GameBin)\TaleWorlds.GauntletUI.Data.dll" />
+    <Reference Include="$(GameBin)\TaleWorlds.Engine.GauntletUI.dll" />
+    <Reference Include="$(GameBin)\TaleWorlds.TwoDimension.dll" />
+    <Reference Include="$(GameModules)\Native\bin\Win64_Shipping_Client\TaleWorlds.MountAndBlade.View.dll" />
+
+    <!-- SandBox: village menus, SandBox models and views -->
+    <Reference Include="$(GameModules)\SandBox\bin\Win64_Shipping_Client\SandBox.dll" />
+    <Reference Include="$(GameModules)\SandBox\bin\Win64_Shipping_Client\SandBox.View.dll" />
+    <Reference Include="$(GameModules)\SandBox\bin\Win64_Shipping_Client\SandBox.ViewModelCollection.dll" />
+    <!-- SandBox.GauntletUI: only to recognize the kingdom screen (GauntletKingdomScreen) for the court button. -->
+    <Reference Include="$(GameModules)\SandBox\bin\Win64_Shipping_Client\SandBox.GauntletUI.dll" />
+
+    <!-- The game already ships Newtonsoft.Json; we use it for the AI's JSON (step 5) without bundling another copy. -->
+    <Reference Include="$(GameBin)\Newtonsoft.Json.dll" />
+  </ItemGroup>
+</Project>

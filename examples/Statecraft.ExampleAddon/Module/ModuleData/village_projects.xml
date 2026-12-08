@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Data-only project (no C#). Statecraft reads this file from any active module. -->
+<VillageProjects>
+  <Project id="exampleaddon.beehives" name="{=exa_bees}Colmeias" description="{=exa_bees_d}Mel e cera para vender na cidade.">
+    <Cost gold="3000" buildDays="10" />
+    <Gain kind="GoldPerWeek" amount="110" delayDays="7" />
+    <Positive kind="FoodPerWeek" amount="1" text="{=exa_bees_pos}Mel" />
+    <Negative kind="DisasterRisk" amount="0.0003" tag="disease" text="{=exa_bees_neg}Doença nas colmeias" />
+    <Ai weight="0.9" tags="income,food" condition="season == spring or season == summer" hint="Beehives: cheap small income." />
+    <Parameter id="honey_price" type="float" default="1" min="0.5" max="3" name="{=exa_bees_p}Multiplicador do preço do mel" />
+  </Project>
+</VillageProjects>

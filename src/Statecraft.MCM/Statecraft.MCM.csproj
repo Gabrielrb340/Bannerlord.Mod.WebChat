@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    MCM bridge (soft dependency). The only assembly that references MCMv5.dll.
+
+    It is NOT listed in SubModule.xml: the core loads it via Assembly.LoadFrom only after confirming
+    MCM is present (see Integration/OptionalIntegrations.cs). If MCM is missing, this DLL is never
+    loaded and its references to MCM types are never resolved, so there is no error.
+  -->
+  <Import Project="..\..\build\GameReferences.props" />
+
+  <PropertyGroup>
+    <AssemblyName>Statecraft.MCM</AssemblyName>
+    <RootNamespace>Statecraft.MCM</RootNamespace>
+    <OutputType>Library</OutputType>
+    <McmBin>$(GameModules)\Bannerlord.MBOptionScreen\bin\Win64_Shipping_Client</McmBin>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Installed MCM v5.13.1. Referenced from the installation for the same reason as the game DLLs. -->
+    <Reference Include="$(McmBin)\MCMv5.dll" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Private=false: Statecraft.dll is already deployed by its own project, so no duplicate copy. -->
+    <ProjectReference Include="..\Statecraft\Statecraft.csproj" Private="false" />
+  </ItemGroup>
+
+  <Target Name="VI_CheckMcm" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(McmBin)\MCMv5.dll')" Text="MCMv5.dll not found at '$(McmBin)'. Install MCM (Bannerlord.MBOptionScreen) to build the bridge." />
+  </Target>
+</Project>

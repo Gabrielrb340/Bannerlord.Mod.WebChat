@@ -1,0 +1,56 @@
+<Project>
+  <!--
+    Shared settings for every project in the solution.
+
+    GameFolder resolution order:
+      1. /p:GameFolder=... on the command line (or in a .csproj.user file)
+      2. the BANNERLORD_GAME_DIR environment variable
+      3. the default Steam path below
+  -->
+  <PropertyGroup>
+    <ModuleId>Statecraft</ModuleId>
+    <!-- Single source of truth for the mod version: stamped into the DLL and into the deployed SubModule.xml. -->
+    <ModuleVersion>0.1.0</ModuleVersion>
+    <!-- Game version the mod is built and tested against. Only informational for now. -->
+    <TargetGameVersion>v1.5.7</TargetGameVersion>
+
+    <GameFolder Condition="'$(GameFolder)' == '' AND '$(BANNERLORD_GAME_DIR)' != ''">$(BANNERLORD_GAME_DIR)</GameFolder>
+    <GameFolder Condition="'$(GameFolder)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Mount &amp; Blade II Bannerlord</GameFolder>
+    <GameBin>$(GameFolder)\bin\Win64_Shipping_Client</GameBin>
+    <GameModules>$(GameFolder)\Modules</GameModules>
+    <ModuleDeployDir>$(GameModules)\$(ModuleId)</ModuleDeployDir>
+    <ModuleDeployBin>$(ModuleDeployDir)\bin\Win64_Shipping_Client</ModuleDeployBin>
+
+    <!-- Copy the build output into the game's Modules folder after each build. Disable with /p:DeployToGame=false. -->
+    <DeployToGame Condition="'$(DeployToGame)' == ''">true</DeployToGame>
+
+    <!--
+      The game DLLs target netstandard2.0, but the client runs on .NET Framework 4.7.2,
+      so mods target net472 (the standard choice in the Bannerlord community).
+    -->
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <Version>$(ModuleVersion)</Version>
+    <AssemblyVersion>$(ModuleVersion).0</AssemblyVersion>
+    <FileVersion>$(ModuleVersion).0</FileVersion>
+    <Deterministic>true</Deterministic>
+    <DebugType>portable</DebugType>
+    <!-- Without this, the game's DLLs (netstandard2.0) cause MSB3277 conflict warnings with the net472 facades. -->
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Lets the build use only the .NET SDK, without the .NET Framework 4.7.2 Developer Pack installed. -->
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemDefinitionGroup>
+    <!-- Game and dependency DLLs already exist at runtime: never copy them into our bin folder. -->
+    <Reference>
+      <Private>false</Private>
+    </Reference>
+  </ItemDefinitionGroup>
+</Project>

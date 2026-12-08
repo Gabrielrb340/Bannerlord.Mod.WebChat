@@ -1,0 +1,492 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Statecraft: SCHEMA AND DEFAULTS of every setting.
+
+  This is the base layer of the precedence chain (XML < fallback file / MCM global < MCM per save).
+  Every number, limit, chance and toggle used by the mod is declared here; the code only reads by id.
+  The MCM screens are GENERATED from this file: adding a <Setting> makes it show up in MCM.
+
+  Attributes of <Setting>:
+    id               stable identifier (it goes into the MCM/file JSON). Do not rename.
+    type             bool | int | float | string | option
+    default          default value (validated on load; invalid = the setting is ignored with a log entry)
+    min / max        REQUIRED for int/float. They are also the validation limits for MCM/file values.
+    perSave          true = can be overridden per save (MCM screen "Statecraft - Este save")
+    requiresNewSave  true = full effect only in new campaigns (shown in the hint)
+    requiresRestart  true = takes effect only after restarting the game
+    secret           true = never logged
+    format           MCM display format ("0.00", "0%", "#0")
+    name / hint      texts, with a localization key {=id}
+
+  Why each setting is Global or Per save:
+    - Global only: things about the PLAYER/MACHINE, not the campaign: mod on/off, mode, AI (key, provider,
+      cost), interface, logs, extensibility.
+    - Per save: things about BALANCE/DIFFICULTY of a specific campaign: costs, gains, risks, lord AI.
+      A "hardcore" save can coexist with a "casual" save.
+-->
+<StatecraftSettings version="1">
+
+  <!-- ═══════════════ 1. Geral ═══════════════ -->
+  <Group id="General" name="{=vi_g_general}1. Geral">
+    <Setting id="General.Enabled" type="bool" default="true"
+             name="{=vi_s_enabled}Ativar mod"
+             hint="{=vi_h_enabled}Liga/desliga toda a jogabilidade do mod. Desligado, os investimentos existentes ficam congelados (nada é perdido)." />
+    <Setting id="General.Mode" type="option" default="Offline"
+             name="{=vi_s_mode}Modo de decisão dos lordes"
+             hint="{=vi_h_mode}Offline: só regras locais, sem rede. IA: usa o provedor externo (grupo 7), com volta automática às regras se falhar.">
+      <Option value="Offline" name="{=vi_o_offline}Offline (regras)" />
+      <Option value="Ai" name="{=vi_o_ai}IA externa" />
+    </Setting>
+    <Setting id="General.CostCurrency" type="option" default="Gold" perSave="true"
+             name="{=vi_s_currency}Moeda de custo"
+             hint="{=vi_h_currency}Ouro: tudo em ouro. Influência: tudo em influência. Ambos: ouro + influência (convertida do ouro se o projeto não tiver custo próprio em influência).">
+      <Option value="Gold" name="{=vi_o_gold}Ouro" />
+      <Option value="Influence" name="{=vi_o_influence}Influência" />
+      <Option value="Both" name="{=vi_o_both}Ambos" />
+    </Setting>
+    <Setting id="General.InfluencePerThousandGold" type="float" default="2" min="0.1" max="50" format="0.0" perSave="true"
+             name="{=vi_s_conv}Influência por 1000 de ouro"
+             hint="{=vi_h_conv}Taxa de conversão usada quando a moeda exige influência e o projeto só tem custo em ouro (e vice-versa)." />
+    <Setting id="General.CostMultiplier" type="float" default="1" min="0.1" max="10" format="0.00" perSave="true"
+             name="{=vi_s_costmult}Multiplicador global de custo" hint="{=vi_h_costmult}Multiplica o custo de todos os projetos." />
+    <Setting id="General.GainMultiplier" type="float" default="1" min="0.1" max="10" format="0.00" perSave="true"
+             name="{=vi_s_gainmult}Multiplicador global de ganho" hint="{=vi_h_gainmult}Multiplica os efeitos BENÉFICOS dos projetos (manutenção e riscos não são afetados). Vale para projetos iniciados depois da mudança." />
+    <Setting id="General.DaysPerYear" type="int" default="84" min="12" max="1000" perSave="true"
+             name="{=vi_s_daysyear}Dias por ano" hint="{=vi_h_daysyear}Quantos dias de campanha formam um ano para o mod (padrão do Bannerlord: 84 = 4 estações de 21 dias). Todos os prazos, ganhos por ano, chances e intervalos do mod são escritos para um ano de 84 dias e convertidos por esta proporção: mantém a mesma fração do ano. Projetos já iniciados mantêm as datas calculadas no início." />
+    <Setting id="General.DelayMultiplier" type="float" default="1" min="0.1" max="10" format="0.00" perSave="true"
+             name="{=vi_s_delaymult}Multiplicador global de atraso" hint="{=vi_h_delaymult}Multiplica dias de construção e de atraso do retorno (depois da conversão pelos dias por ano)." />
+    <Setting id="General.ShowNotifications" type="bool" default="true"
+             name="{=vi_s_notif}Mostrar notificações" hint="{=vi_h_notif}Mensagens no canto da tela para eventos e rendimentos das suas vilas." />
+    <Setting id="General.DebugLog" type="bool" default="false"
+             name="{=vi_s_debug}Log de depuração" hint="{=vi_h_debug}Força o nível Debug no Statecraft.log (sobrepõe o nível do grupo Extensibilidade)." />
+  </Group>
+
+  <!-- ═══════════════ 2. Prosperidade ═══════════════ -->
+  <Group id="Prosperity" name="{=vi_g_prosperity}2. Prosperidade">
+    <Setting id="Prosperity.HearthMin" type="float" default="10" min="0" max="5000" format="0" perSave="true"
+             name="{=vi_s_hmin}Hearth mínima" hint="{=vi_h_hmin}O mod nunca reduz a Hearth de uma vila abaixo deste valor." />
+    <Setting id="Prosperity.HearthMax" type="float" default="2000" min="10" max="20000" format="0" perSave="true"
+             name="{=vi_s_hmax}Hearth máxima" hint="{=vi_h_hmax}O mod nunca eleva a Hearth de uma vila acima deste valor (o crescimento natural do jogo não é limitado)." />
+    <Setting id="Prosperity.TownBonusEnabled" type="bool" default="false" perSave="true"
+             name="{=vi_s_townbonus}Bônus direto na cidade/castelo" hint="{=vi_h_townbonus}Além do efeito natural da Hearth, soma diretamente à Prosperidade do assentamento ao qual a vila é ligada." />
+    <Setting id="Prosperity.TownBonusFactor" type="float" default="0.25" min="0" max="5" format="0.00" perSave="true"
+             name="{=vi_s_townfactor}Fator do bônus na cidade" hint="{=vi_h_townfactor}Fração de cada variação de Hearth aplicada também à Prosperidade da cidade/castelo." />
+    <Setting id="Prosperity.HealthRecoveryPerDay" type="float" default="0.5" min="0" max="20" format="0.00" perSave="true"
+             name="{=vi_s_hrecover}Recuperação de saúde por dia" hint="{=vi_h_hrecover}Pontos de saúde (0-100) que a vila recupera por dia após riscos e catástrofes." />
+    <Setting id="Prosperity.LowHealthHearthPenalty" type="float" default="1" min="0" max="20" format="0.00" perSave="true"
+             name="{=vi_s_hpenalty}Penalidade de saúde baixa" hint="{=vi_h_hpenalty}Perda de Hearth por dia com saúde 0; proporcional à saúde que falta (saúde 50 = metade)." />
+  </Group>
+
+  <!-- ═══════════════ 2.1 Bem-estar ═══════════════ -->
+  <!-- Quality of life of the villagers: index 0-100 = weighted average of health, security, food, infrastructure, trauma. -->
+  <Group id="Welfare" name="{=vi_g_welfare}2.1 Bem-estar">
+    <Setting id="Welfare.Enabled" type="bool" default="true" perSave="true"
+             name="{=vi_s_w_enabled}Ativar bem-estar" hint="{=vi_h_w_enabled}Vilas bem cuidadas produzem mais, crescem mais e ficam mais leais; vilas negligenciadas, o contrário." />
+    <Setting id="Welfare.Neutral" type="float" default="50" min="10" max="90" format="0" perSave="true"
+             name="{=vi_s_w_neutral}Índice neutro" hint="{=vi_h_w_neutral}Bem-estar sem efeito. Acima dele há bônus; abaixo, penalidades." />
+    <Setting id="Welfare.WeightHealth" type="float" default="1" min="0" max="5" format="0.0" perSave="true"
+             name="{=vi_s_w_weighthealth}Peso: saúde" hint="{=vi_h_w_weighthealth}Peso da saúde da vila (doenças, desastres) no índice." />
+    <Setting id="Welfare.WeightSecurity" type="float" default="1" min="0" max="5" format="0.0" perSave="true"
+             name="{=vi_s_w_weightsecurity}Peso: segurança" hint="{=vi_h_w_weightsecurity}Peso da segurança efetiva (cidade + paliçada, milícia...) no índice." />
+    <Setting id="Welfare.WeightFood" type="float" default="1" min="0" max="5" format="0.0" perSave="true"
+             name="{=vi_s_w_weightfood}Peso: comida" hint="{=vi_h_w_weightfood}Peso do estoque de comida da cidade vinculada no índice." />
+    <Setting id="Welfare.WeightInfrastructure" type="float" default="1.5" min="0" max="5" format="0.0" perSave="true"
+             name="{=vi_s_w_weightinfrastructure}Peso: infraestrutura" hint="{=vi_h_w_weightinfrastructure}Peso dos projetos em operação na vila no índice." />
+    <Setting id="Welfare.WeightTrauma" type="float" default="1" min="0" max="5" format="0.0" perSave="true"
+             name="{=vi_s_w_weighttrauma}Peso: traumas recentes" hint="{=vi_h_w_weighttrauma}Peso de saques e catástrofes recentes no índice." />
+    <Setting id="Welfare.FoodGoodStock" type="float" default="60" min="1" max="1000" format="0" perSave="true"
+             name="{=vi_s_w_foodgoodstock}Comida farta" hint="{=vi_h_w_foodgoodstock}Estoque de comida da cidade vinculada que vale 100 no fator comida." />
+    <Setting id="Welfare.DefaultProjectPoints" type="float" default="5" min="-50" max="100" format="0" perSave="true"
+             name="{=vi_s_w_defaultprojectpoints}Pontos por projeto (padrão)" hint="{=vi_h_w_defaultprojectpoints}Pontos de infraestrutura de um projeto em operação sem valor welfare próprio no XML." />
+    <Setting id="Welfare.TraumaDays" type="int" default="42" min="1" max="840" perSave="true"
+             name="{=vi_s_w_traumadays}Duração do trauma (dias)" hint="{=vi_h_w_traumadays}Dias (ano de 84) até um saque ou catástrofe deixar de pesar no bem-estar." />
+    <Setting id="Welfare.DisasterTraumaFactor" type="float" default="0.6" min="0" max="1" format="0.00" perSave="true"
+             name="{=vi_s_w_disastertraumafactor}Peso de catástrofe vs. saque" hint="{=vi_h_w_disastertraumafactor}Quanto uma catástrofe traumatiza comparada a um saque (1 = igual)." />
+    <Setting id="Welfare.ProductionEnabled" type="bool" default="true" perSave="true"
+             name="{=vi_s_w_productionenabled}Afetar a produção (Harmony)" hint="{=vi_h_w_productionenabled}Bem-estar muda a produção de bens e comida da vila. Requer Bannerlord.Harmony; sem ele, só este efeito fica desligado." />
+    <Setting id="Welfare.MaxProductionBonus" type="float" default="0.25" min="0" max="2" format="0%" perSave="true"
+             name="{=vi_s_w_maxproductionbonus}Bônus máximo de produção" hint="{=vi_h_w_maxproductionbonus}Produção extra com bem-estar 100." />
+    <Setting id="Welfare.MaxProductionPenalty" type="float" default="0.15" min="0" max="0.9" format="0%" perSave="true"
+             name="{=vi_s_w_maxproductionpenalty}Penalidade máxima de produção" hint="{=vi_h_w_maxproductionpenalty}Produção perdida com bem-estar 0." />
+    <Setting id="Welfare.MaxHearthBonus" type="float" default="0.5" min="0" max="5" format="0%" perSave="true"
+             name="{=vi_s_w_maxhearthbonus}Bônus máximo de crescimento" hint="{=vi_h_w_maxhearthbonus}Hearth extra, como fração da variação diária natural do jogo, com bem-estar 100." />
+    <Setting id="Welfare.MaxHearthPenalty" type="float" default="0.3" min="0" max="5" format="0%" perSave="true"
+             name="{=vi_s_w_maxhearthpenalty}Penalidade máxima de crescimento" hint="{=vi_h_w_maxhearthpenalty}Hearth perdido, como fração da variação diária natural do jogo, com bem-estar 0." />
+    <Setting id="Welfare.LoyaltyPerWeekAtMax" type="float" default="0.3" min="0" max="5" format="0.00" perSave="true"
+             name="{=vi_s_w_loyaltyperweekatmax}Lealdade por semana (máx.)" hint="{=vi_h_w_loyaltyperweekatmax}Lealdade da cidade vinculada por semana com bem-estar 100 (negativa abaixo do neutro)." />
+    <Setting id="Welfare.RelationIntervalDays" type="int" default="21" min="0" max="840" perSave="true"
+             name="{=vi_s_w_relationintervaldays}Intervalo de relação (dias)" hint="{=vi_h_w_relationintervaldays}A cada quantos dias (ano de 84) os notáveis da vila ajustam a relação com o dono. 0 = desliga." />
+    <Setting id="Welfare.RelationChange" type="int" default="1" min="0" max="10" perSave="true"
+             name="{=vi_s_w_relationchange}Variação de relação" hint="{=vi_h_w_relationchange}Pontos de relação ganhos/perdidos pelos notáveis a cada intervalo." />
+    <Setting id="Welfare.RelationHigh" type="float" default="70" min="0" max="100" format="0" perSave="true"
+             name="{=vi_s_w_relationhigh}Bem-estar para ganhar relação" hint="{=vi_h_w_relationhigh}A partir deste índice os notáveis gostam mais do dono." />
+    <Setting id="Welfare.RelationLow" type="float" default="30" min="0" max="100" format="0" perSave="true"
+             name="{=vi_s_w_relationlow}Bem-estar para perder relação" hint="{=vi_h_w_relationlow}Até este índice os notáveis passam a se ressentir do dono." />
+  </Group>
+
+  <!-- ═══════════════ 3. Retorno ═══════════════ -->
+  <Group id="Return" name="{=vi_g_return}3. Retorno do investimento">
+    <Setting id="Return.DelayDays" type="int" default="7" min="0" max="720" perSave="true"
+             name="{=vi_s_rdelay}Atraso base (dias)" hint="{=vi_h_rdelay}Dias (ano de 84) após a conclusão da obra antes de o retorno em ouro começar. Soma-se ao atraso próprio do projeto. Padrão: 1 semana." />
+    <Setting id="Return.DecayPerYear" type="float" default="0.3" min="0" max="0.95" format="0%" perSave="true"
+             name="{=vi_s_decay}Queda do retorno por ano" hint="{=vi_h_decay}Quanto a renda de um projeto cai a cada ano (0,3 = -30%/ano). Com o padrão, os projetos de renda se pagam em ~1,7 a 2,3 anos e devolvem ~2 a 2,8x o custo ao longo da vida. 0 = renda constante." />
+    <Setting id="Return.Frequency" type="option" default="Weekly" perSave="true"
+             name="{=vi_s_freq}Frequência de pagamento" hint="{=vi_h_freq}Diária: valor semanal dividido por 7, todo dia. Semanal: valor cheio uma vez por semana.">
+      <Option value="Daily" name="{=vi_o_daily}Diária" />
+      <Option value="Weekly" name="{=vi_o_weekly}Semanal" />
+    </Setting>
+    <Setting id="Return.MinPayout" type="int" default="5" min="0" max="10000" perSave="true"
+             name="{=vi_s_minpay}Pagamento mínimo" hint="{=vi_h_minpay}Quando o pagamento (semanal) cai abaixo disso, o retorno do projeto termina." />
+    <Setting id="Return.Recipient" type="option" default="Owner" perSave="true"
+             name="{=vi_s_recipient}Quem recebe o retorno" hint="{=vi_h_recipient}Dono: o clã dono da vila no momento do pagamento. Investidor: o clã que pagou o projeto.">
+      <Option value="Owner" name="{=vi_o_owner}Dono da vila" />
+      <Option value="Investor" name="{=vi_o_investor}Investidor" />
+    </Setting>
+  </Group>
+
+  <!-- ═══════════════ 4. Riscos ═══════════════ -->
+  <Group id="Risks" name="{=vi_g_risks}4. Riscos">
+    <Setting id="Risk.AffectAllVillages" type="bool" default="true" perSave="true" name="{=vi_s_allvillages}Riscos em todas as vilas" hint="{=vi_h_allvillages}Se desligado, riscos só atingem vilas que já tiveram algum projeto." />
+    <Group id="Cold" name="{=vi_g_cold}Frio">
+      <Setting id="Risk.Cold.Enabled" type="bool" default="true" perSave="true" name="{=vi_s_on}Ativado" hint="{=vi_h_cold_on}Frio reduz a Hearth nas estações marcadas abaixo." />
+      <Setting id="Risk.Cold.DailyChance" type="float" default="0.04" min="0" max="1" format="0.000" perSave="true" name="{=vi_s_chance}Chance diária" hint="{=vi_h_chance}Chance base, por vila, por dia." />
+      <Setting id="Risk.Cold.Severity" type="float" default="4" min="0" max="200" format="0.0" perSave="true" name="{=vi_s_severity}Severidade" hint="{=vi_h_severity}Perda base de Hearth por ocorrência." />
+      <Setting id="Risk.Cold.Intensity" type="float" default="1" min="0" max="5" format="0.00" perSave="true" name="{=vi_s_intensity}Intensidade" hint="{=vi_h_intensity}Multiplica chance e severidade." />
+      <Setting id="Risk.Cold.CooldownDays" type="int" default="3" min="0" max="365" perSave="true" name="{=vi_s_cooldown}Intervalo mínimo (dias)" hint="{=vi_h_cooldown}Dias mínimos entre duas ocorrências na mesma vila." />
+      <Setting id="Risk.Cold.Season.Spring" type="bool" default="false" perSave="true" name="{=vi_s_spring}Primavera" hint="{=vi_h_season}O frio pode ocorrer nesta estação." />
+      <Setting id="Risk.Cold.Season.Summer" type="bool" default="false" perSave="true" name="{=vi_s_summer}Verão" hint="{=vi_h_season}O frio pode ocorrer nesta estação." />
+      <Setting id="Risk.Cold.Season.Autumn" type="bool" default="false" perSave="true" name="{=vi_s_autumn}Outono" hint="{=vi_h_season}O frio pode ocorrer nesta estação." />
+      <Setting id="Risk.Cold.Season.Winter" type="bool" default="true" perSave="true" name="{=vi_s_winter}Inverno" hint="{=vi_h_season}O frio pode ocorrer nesta estação." />
+    </Group>
+    <Group id="Bandits" name="{=vi_g_bandits}Bandidos">
+      <Setting id="Risk.Bandits.Enabled" type="bool" default="true" perSave="true" name="{=vi_s_on}Ativado" hint="{=vi_h_bandits_on}Ataques de bandidos reduzem Hearth e saúde." />
+      <Setting id="Risk.Bandits.DailyChance" type="float" default="0.01" min="0" max="1" format="0.000" perSave="true" name="{=vi_s_chance}Chance diária" hint="{=vi_h_chance}Chance base, por vila, por dia." />
+      <Setting id="Risk.Bandits.Severity" type="float" default="6" min="0" max="200" format="0.0" perSave="true" name="{=vi_s_severity}Severidade" hint="{=vi_h_severity}Perda base de Hearth por ocorrência." />
+      <Setting id="Risk.Bandits.Intensity" type="float" default="1" min="0" max="5" format="0.00" perSave="true" name="{=vi_s_intensity}Intensidade" hint="{=vi_h_intensity}Multiplica chance e severidade." />
+      <Setting id="Risk.Bandits.CooldownDays" type="int" default="7" min="0" max="365" perSave="true" name="{=vi_s_cooldown}Intervalo mínimo (dias)" hint="{=vi_h_cooldown}Dias mínimos entre duas ocorrências na mesma vila." />
+      <Setting id="Risk.Bandits.SecurityThreshold" type="float" default="50" min="0" max="100" format="0" perSave="true" name="{=vi_s_secthr}Limite de segurança" hint="{=vi_h_secthr}Abaixo desta segurança efetiva o risco cresce proporcionalmente; acima, cai." />
+      <Setting id="Risk.Bandits.NearbyRadius" type="float" default="20" min="1" max="200" format="0" perSave="true" name="{=vi_s_radius}Raio de bandos próximos" hint="{=vi_h_radius}Distância no mapa em que bandos de bandidos contam como próximos." />
+      <Setting id="Risk.Bandits.ChancePerParty" type="float" default="0.01" min="0" max="0.5" format="0.000" perSave="true" name="{=vi_s_perparty}Chance extra por bando" hint="{=vi_h_perparty}Somada à chance diária para cada bando próximo." />
+      <Setting id="Risk.Bandits.MinSecurityFactor" type="float" default="0.25" min="0" max="1" format="0.00" perSave="true" name="{=vi_s_secmin}Fator mínimo por segurança" hint="{=vi_h_secmin}Com segurança alta o risco é multiplicado por no mínimo este valor." />
+      <Setting id="Risk.Bandits.MaxSecurityFactor" type="float" default="2" min="1" max="10" format="0.00" perSave="true" name="{=vi_s_secmax}Fator máximo por segurança" hint="{=vi_h_secmax}Com segurança baixa o risco é multiplicado por no máximo este valor." />
+    </Group>
+    <Group id="Disaster" name="{=vi_g_disaster}Catástrofes naturais">
+      <Setting id="Risk.Disaster.Enabled" type="bool" default="true" perSave="true" name="{=vi_s_on}Ativado" hint="{=vi_h_disaster_on}Enchentes, secas, incêndios, doenças e tempestades. Raras." />
+      <Setting id="Risk.Disaster.DailyChance" type="float" default="0.0015" min="0" max="0.1" format="0.0000" perSave="true" name="{=vi_s_chance}Chance diária" hint="{=vi_h_dis_chance}Chance base de ALGUMA catástrofe por vila/dia; o tipo é sorteado pelos pesos (tela Projetos e eventos)." />
+      <Setting id="Risk.Disaster.Severity" type="float" default="20" min="0" max="500" format="0.0" perSave="true" name="{=vi_s_severity}Severidade" hint="{=vi_h_severity}Perda base de Hearth por ocorrência." />
+      <Setting id="Risk.Disaster.Intensity" type="float" default="1" min="0" max="5" format="0.00" perSave="true" name="{=vi_s_intensity}Intensidade" hint="{=vi_h_intensity}Multiplica chance e severidade." />
+      <Setting id="Risk.Disaster.CooldownDays" type="int" default="84" min="0" max="720" perSave="true" name="{=vi_s_cooldown}Intervalo mínimo (dias)" hint="{=vi_h_cooldown}Dias mínimos entre duas ocorrências na mesma vila." />
+    </Group>
+  </Group>
+
+  <!-- ═══════════════ 5. IA dos lordes (regras) ═══════════════ -->
+  <Group id="LordAi" name="{=vi_g_lordai}5. IA dos lordes">
+    <Setting id="LordAi.Enabled" type="bool" default="true" perSave="true" name="{=vi_s_lordai_on}Lordes NPCs investem" hint="{=vi_h_lordai_on}Se desligado, só o jogador investe." />
+    <Setting id="LordAi.MinGoldReserve" type="int" default="25000" min="0" max="1000000" perSave="true" name="{=vi_s_reserve}Reserva mínima de ouro" hint="{=vi_h_reserve}O clã nunca investe se o ouro do líder ficar abaixo disto." />
+    <Setting id="LordAi.MaxWeeklySpendFraction" type="float" default="0.15" min="0" max="1" format="0%" perSave="true" name="{=vi_s_maxspend}Gasto máximo por semana" hint="{=vi_h_maxspend}Fração do ouro ACIMA da reserva que o clã pode gastar por semana." />
+    <Setting id="LordAi.DecisionIntervalDays" type="int" default="7" min="1" max="60" perSave="true" name="{=vi_s_interval}Intervalo de decisão (dias)" hint="{=vi_h_interval}A cada quantos dias os lordes reavaliam investimentos." />
+    <Setting id="LordAi.MaxProjectsPerDecision" type="int" default="1" min="0" max="10" perSave="true" name="{=vi_s_perdecision}Projetos por decisão" hint="{=vi_h_perdecision}Máximo de projetos que um clã inicia em cada decisão." />
+    <Setting id="LordAi.MinInfluenceReserve" type="float" default="100" min="0" max="5000" format="0" perSave="true" name="{=vi_s_infreserve}Reserva mínima de influência" hint="{=vi_h_infreserve}O clã nunca gasta influência se ficar abaixo disto." />
+    <Setting id="LordAi.MinScore" type="float" default="1.3" min="0" max="10" format="0.00" perSave="true" name="{=vi_s_minscore}Nota mínima para investir" hint="{=vi_h_minscore}Projetos com nota abaixo disto são ignorados. Peso base ~1; condição atendida dobra. Mais alto = lordes mais seletivos." />
+    <Setting id="LordAi.ConditionBonus" type="float" default="1" min="0" max="10" format="0.00" perSave="true" name="{=vi_s_condbonus}Bônus por condição atendida" hint="{=vi_h_condbonus}Quando a situação da vila combina com a condição do projeto (ex.: segurança baixa → paliçada), a nota é multiplicada por 1 + este valor." />
+    <Setting id="LordAi.TraitInfluence" type="float" default="0.25" min="0" max="2" format="0.00" perSave="true" name="{=vi_s_traitinf}Influência dos traços" hint="{=vi_h_traitinf}Quanto cada nível de traço (-2 a +2) altera a nota de projetos com as tags preferidas por aquele traço." />
+    <Setting id="LordAi.TargetPaybackYears" type="float" default="1.5" min="0.1" max="20" format="0.0" perSave="true" name="{=vi_s_payback}Retorno desejado (anos)" hint="{=vi_h_payback}Tempo de recuperação do investimento que um lorde 'neutro' aceita. Projetos de renda que se pagam mais rápido ganham nota; mais devagar, perdem. Os traços mudam este alvo (abaixo)." />
+    <Setting id="LordAi.PaybackHardLimit" type="float" default="2.5" min="1" max="10" format="0.0" perSave="true" name="{=vi_s_paylimit}Limite de recuperação (x alvo)" hint="{=vi_h_paylimit}Um lorde nunca investe num projeto de renda que demora mais que (alvo do lorde × este valor) para se pagar, nem em um que nunca se paga." />
+    <Setting id="LordAi.ReturnWeight" type="float" default="0.5" min="0" max="5" format="0.00" perSave="true" name="{=vi_s_retweight}Peso do retorno financeiro" hint="{=vi_h_retweight}Importância do tempo de retorno na nota dos projetos de renda. 0 = ignora." />
+    <Setting id="LordAi.Randomness" type="float" default="0.2" min="0" max="1" format="0.00" perSave="true" name="{=vi_s_random}Aleatoriedade" hint="{=vi_h_random}Variação aleatória da nota (0,2 = ±20%), para os lordes não decidirem todos igual." />
+    <Setting id="LordAi.IncludeMinorFactions" type="bool" default="false" perSave="true" name="{=vi_s_minorfac}Facções menores investem" hint="{=vi_h_minorfac}Permite que clãs de facções menores (mercenários etc.) que tenham vilas também invistam." />
+    <Setting id="LordAi.NotifyPlayerKingdom" type="bool" default="true" perSave="true" name="{=vi_s_notifyking}Avisar investimentos do reino" hint="{=vi_h_notifyking}Mostra uma mensagem quando um clã do seu reino inicia um projeto."  />
+    <Group id="Traits" name="{=vi_g_traits}Peso dos traços">
+      <Setting id="LordAi.TraitWeight.Calculating" type="float" default="1" min="0" max="5" format="0.00" perSave="true" name="{=vi_s_t_calc}Calculista" hint="{=vi_h_t_calc}Calculistas preferem retorno por custo (renda)." />
+      <Setting id="LordAi.TraitWeight.Generosity" type="float" default="1" min="0" max="5" format="0.00" perSave="true" name="{=vi_s_t_gen}Generosidade" hint="{=vi_h_t_gen}Generosos preferem Hearth, comida e lealdade." />
+      <Setting id="LordAi.TraitWeight.Valor" type="float" default="1" min="0" max="5" format="0.00" perSave="true" name="{=vi_s_t_valor}Bravura" hint="{=vi_h_t_valor}Bravos preferem defesa e milícia." />
+      <Setting id="LordAi.TraitWeight.Mercy" type="float" default="1" min="0" max="5" format="0.00" perSave="true" name="{=vi_s_t_mercy}Misericórdia" hint="{=vi_h_t_mercy}Misericordiosos preferem saúde e clima." />
+      <Setting id="LordAi.TraitWeight.Honor" type="float" default="1" min="0" max="5" format="0.00" perSave="true" name="{=vi_s_t_honor}Honra" hint="{=vi_h_t_honor}Honrados preferem lealdade e projetos de longo prazo." />
+    </Group>
+    <Group id="TraitPayback" name="{=vi_g_traitpayback}Paciência com o retorno, por traço">
+      <Setting id="LordAi.TraitPayback.Calculating" type="float" default="-0.25" min="-2" max="2" format="0.00" perSave="true" name="{=vi_s_t_calc}Calculista" hint="{=vi_h_traitpayback}Anos somados ao retorno desejado por nível do traço (-2 a +2). Negativo = exige recuperar mais rápido; positivo = aceita esperar mais." />
+      <Setting id="LordAi.TraitPayback.Generosity" type="float" default="0.25" min="-2" max="2" format="0.00" perSave="true" name="{=vi_s_t_gen}Generosidade" hint="{=vi_h_traitpayback}Anos somados ao retorno desejado por nível do traço (-2 a +2). Negativo = exige recuperar mais rápido; positivo = aceita esperar mais." />
+      <Setting id="LordAi.TraitPayback.Valor" type="float" default="0" min="-2" max="2" format="0.00" perSave="true" name="{=vi_s_t_valor}Bravura" hint="{=vi_h_traitpayback}Anos somados ao retorno desejado por nível do traço (-2 a +2). Negativo = exige recuperar mais rápido; positivo = aceita esperar mais." />
+      <Setting id="LordAi.TraitPayback.Mercy" type="float" default="0.1" min="-2" max="2" format="0.00" perSave="true" name="{=vi_s_t_mercy}Misericórdia" hint="{=vi_h_traitpayback}Anos somados ao retorno desejado por nível do traço (-2 a +2). Negativo = exige recuperar mais rápido; positivo = aceita esperar mais." />
+      <Setting id="LordAi.TraitPayback.Honor" type="float" default="0.25" min="-2" max="2" format="0.00" perSave="true" name="{=vi_s_t_honor}Honra" hint="{=vi_h_traitpayback}Anos somados ao retorno desejado por nível do traço (-2 a +2). Negativo = exige recuperar mais rápido; positivo = aceita esperar mais." />
+    </Group>
+    <Group id="TraitTags" name="{=vi_g_traittags}Tags preferidas por traço">
+      <Setting id="LordAi.TraitTags.Calculating" type="string" default="income,trade" perSave="true" name="{=vi_s_t_calc}Calculista" hint="{=vi_h_traittags}Tags de projeto (separadas por vírgula) que este traço favorece. Tags: income, trade, growth, food, climate, defense, military, loyalty, health, long_term, prestige." />
+      <Setting id="LordAi.TraitTags.Generosity" type="string" default="growth,food,loyalty" perSave="true" name="{=vi_s_t_gen}Generosidade" hint="{=vi_h_traittags}Tags de projeto (separadas por vírgula) que este traço favorece. Tags: income, trade, growth, food, climate, defense, military, loyalty, health, long_term, prestige." />
+      <Setting id="LordAi.TraitTags.Valor" type="string" default="defense,military" perSave="true" name="{=vi_s_t_valor}Bravura" hint="{=vi_h_traittags}Tags de projeto (separadas por vírgula) que este traço favorece. Tags: income, trade, growth, food, climate, defense, military, loyalty, health, long_term, prestige." />
+      <Setting id="LordAi.TraitTags.Mercy" type="string" default="health,climate" perSave="true" name="{=vi_s_t_mercy}Misericórdia" hint="{=vi_h_traittags}Tags de projeto (separadas por vírgula) que este traço favorece. Tags: income, trade, growth, food, climate, defense, military, loyalty, health, long_term, prestige." />
+      <Setting id="LordAi.TraitTags.Honor" type="string" default="loyalty,long_term,prestige" perSave="true" name="{=vi_s_t_honor}Honra" hint="{=vi_h_traittags}Tags de projeto (separadas por vírgula) que este traço favorece. Tags: income, trade, growth, food, climate, defense, military, loyalty, health, long_term, prestige." />
+    </Group>
+  </Group>
+
+  <!-- ═══════════════ 6. Projetos (gerais; os por projeto são gerados) ═══════════════ -->
+  <Group id="Projects" name="{=vi_g_projects}6. Projetos">
+    <Setting id="Projects.MaxActivePerVillage" type="int" default="3" min="1" max="20" perSave="true" name="{=vi_s_maxactive}Projetos ativos por vila" hint="{=vi_h_maxactive}Máximo de projetos em construção/operação ao mesmo tempo na mesma vila." />
+    <Setting id="Projects.AllowForeignVillages" type="bool" default="false" perSave="true" name="{=vi_s_foreign}Investir em vilas alheias" hint="{=vi_h_foreign}Permite investir em vilas que não são do seu clã (o retorno segue a regra 'Quem recebe o retorno')." />
+    <Setting id="Projects.PauseWhenRaided" type="bool" default="true" perSave="true" name="{=vi_s_pauseraid}Pausar efeitos em vila saqueada" hint="{=vi_h_pauseraid}Enquanto a vila está sendo saqueada ou se recuperando do saque, os efeitos diários dos projetos ficam parados." />
+    <Setting id="Projects.UnpaidUpkeepSuspends" type="bool" default="true" perSave="true" name="{=vi_s_upkeep}Manutenção não paga suspende" hint="{=vi_h_upkeep}Se o pagador não tiver ouro/influência para a manutenção, os benefícios do projeto param até pagar." />
+    <Setting id="Projects.HistoryPerVillage" type="int" default="20" min="0" max="200" perSave="true" name="{=vi_s_history}Histórico por vila" hint="{=vi_h_history}Quantos projetos concluídos/cancelados ficam guardados por vila no save." />
+  </Group>
+
+  <!-- ═══════════════ 7. IA externa (tudo Global) ═══════════════ -->
+  <Group id="Ai" name="{=vi_g_ai}7. IA externa">
+    <Setting id="Ai.Enabled" type="bool" default="false" name="{=vi_s_ai_on}Ativar IA externa" hint="{=vi_h_ai_on}Liga a conexão com o provedor (precisa de chave). Os recursos de IA (perfil dos clãs, etc.) têm liga/desliga próprio; a decisão dos lordes por IA também exige o modo 'IA externa' (grupo 1)." />
+    <Setting id="Ai.Provider" type="option" default="NanoGPT" name="{=vi_s_provider}Provedor" hint="{=vi_h_provider}Provedor de IA.">
+      <Option value="NanoGPT" name="NanoGPT" />
+    </Setting>
+    <!-- TO CONFIRM in step 5 against the official NanoGPT documentation. -->
+    <Setting id="Ai.BaseUrl" type="string" default="https://nano-gpt.com/api/v1" name="{=vi_s_baseurl}URL base" hint="{=vi_h_baseurl}Endereço da API compatível com OpenAI." />
+    <Setting id="Ai.Model" type="string" default="" name="{=vi_s_model}Modelo" hint="{=vi_h_model}Identificador do modelo no provedor." />
+    <Setting id="Ai.ApiKey" type="string" default="" secret="true" name="{=vi_s_apikey}Chave de API" hint="{=vi_h_apikey}Nunca é gravada em log." />
+    <Setting id="Ai.TimeoutSeconds" type="int" default="60" min="3" max="120" name="{=vi_s_timeout}Timeout (s)" hint="{=vi_h_timeout}Tempo máximo de uma chamada antes de cair nas regras." />
+    <Setting id="Ai.BatchSize" type="int" default="20" min="1" max="100" name="{=vi_s_batch}Tamanho do lote" hint="{=vi_h_batch}Quantos clãs vão em uma única chamada." />
+    <Setting id="Ai.CacheEnabled" type="bool" default="true" name="{=vi_s_cache}Usar cache" hint="{=vi_h_cache}Reaproveita respostas para estados parecidos." />
+    <Setting id="Ai.CacheTtlDays" type="int" default="7" min="0" max="60" name="{=vi_s_cachettl}Validade do cache (dias de jogo)" hint="{=vi_h_cachettl}0 = sem cache." />
+    <Setting id="Ai.FrequencyDays" type="int" default="7" min="1" max="60" name="{=vi_s_aifreq}Frequência (dias)" hint="{=vi_h_aifreq}A cada quantos dias de jogo é feita a chamada em lote." />
+    <Setting id="Ai.UseNarrative" type="bool" default="true" name="{=vi_s_narrative}Usar narrativa" hint="{=vi_h_narrative}Pede à IA textos narrativos para eventos e relatórios." />
+    <Setting id="Ai.AutoFallback" type="bool" default="true" name="{=vi_s_fallback}Fallback automático" hint="{=vi_h_fallback}Se a IA falhar, usa as regras sem avisar (só no log)." />
+    <Setting id="Ai.MaxCallsPerDay" type="int" default="10" min="0" max="500" name="{=vi_s_ai_maxday}Máximo de chamadas por dia" hint="{=vi_h_ai_maxday}Limite de chamadas à IA por dia de jogo, somando todos os recursos. 0 = sem limite." />
+    <Setting id="Ai.MaxParallelRequests" type="int" default="2" min="1" max="10" name="{=vi_s_ai_par}Chamadas simultâneas" hint="{=vi_h_ai_par}Quantas chamadas podem estar em andamento ao mesmo tempo." />
+    <Setting id="Ai.UseCustomPrompts" type="bool" default="true" name="{=vi_s_ai_cprompt}Usar prompts personalizados" hint="{=vi_h_ai_cprompt}Usa os arquivos de Configs/Statecraft/prompts quando existirem (comando statecraft.ai prompts export). Senão, os padrões do mod." />
+    <Setting id="Ai.LogTraffic" type="bool" default="false" name="{=vi_s_ai_traffic}Gravar conversas com a IA" hint="{=vi_h_ai_traffic}Grava prompt e resposta completos em Configs/Statecraft/ai_traffic.log, para ajustar os prompts. A chave nunca é gravada." />
+    <Setting id="Ai.JsonMode" type="bool" default="false" name="{=vi_s_ai_json}Modo JSON" hint="{=vi_h_ai_json}Pede ao provedor resposta só em JSON (response_format). Reduz respostas ilegíveis, mas nem todo modelo aceita: se as chamadas passarem a falhar com HTTP 400, desligue." />
+  </Group>
+
+  <!-- ═══════════════ 7.1 IA – Perfil dos clãs ═══════════════ -->
+  <Group id="AiProfiles" name="{=vi_g_aiprof}7.1 IA – Perfil dos clãs">
+    <Setting id="AiProfiles.Enabled" type="bool" default="true" perSave="true" name="{=vi_s_ap_on}Gerar perfil dos clãs" hint="{=vi_h_ap_on}Perfil político de cada clã (ganância, piedade, honra, lealdade ao governante, ousadia, aliados e inimigos), usado pelas votações do reino. Sem IA, é calculado pelos traços." />
+    <Setting id="AiProfiles.UseAi" type="bool" default="true" perSave="true" name="{=vi_s_ap_ai}Usar a IA externa" hint="{=vi_h_ap_ai}Pede o perfil à IA (precisa da IA externa ligada e com chave). Desligado ou sem IA: perfil pelas regras." />
+    <Setting id="AiProfiles.AiOnlyPlayerKingdom" type="bool" default="true" perSave="true" name="{=vi_s_ap_pk}IA só no reino do jogador" hint="{=vi_h_ap_pk}Perfil completo (todos os membros, IA) só para os clãs do reino do jogador. Os outros recebem perfil pelas regras, sem gastar tokens. Se o jogador entrar em outro reino, os perfis são refeitos." />
+    <Setting id="AiProfiles.OthersLeaderOnly" type="bool" default="true" perSave="true" name="{=vi_s_ap_lo}Outros reinos: só o líder" hint="{=vi_h_ap_lo}Nos clãs fora do perfil completo, só a personalidade do líder conta." />
+    <Setting id="AiProfiles.IntervalDays" type="int" default="100" min="10" max="1000" perSave="true" name="{=vi_s_ap_int}Intervalo (dias)" hint="{=vi_h_ap_int}A cada quantos dias (ano de 84 dias) o perfil de um clã é refeito." />
+    <Setting id="AiProfiles.RegenerateOnLeaderChange" type="bool" default="true" perSave="true" name="{=vi_s_ap_leader}Refazer ao trocar o líder" hint="{=vi_h_ap_leader}Quando o líder do clã muda, o perfil é refeito sem esperar o intervalo." />
+    <Setting id="AiProfiles.LeaderWeight" type="float" default="3" min="0" max="10" format="0.0" perSave="true" name="{=vi_s_ap_lw}Peso do líder" hint="{=vi_h_ap_lw}Peso do líder na média do clã." />
+    <Setting id="AiProfiles.MemberWeight" type="float" default="1" min="0" max="10" format="0.0" perSave="true" name="{=vi_s_ap_mw}Peso de cada membro" hint="{=vi_h_ap_mw}Peso de cada outro membro adulto. 0 = só o líder conta." />
+    <Setting id="AiProfiles.MaxMembers" type="int" default="6" min="1" max="20" name="{=vi_s_ap_maxm}Membros por clã" hint="{=vi_h_ap_maxm}Quantos membros (líder primeiro, depois os mais velhos) entram no perfil." />
+    <Setting id="AiProfiles.BioMaxChars" type="int" default="600" min="0" max="4000" name="{=vi_s_ap_bio}Tamanho da biografia" hint="{=vi_h_ap_bio}Caracteres da biografia de cada membro enviados à IA. 0 = só traços." />
+    <Setting id="AiProfiles.UseChatAiBio" type="bool" default="true" name="{=vi_s_ap_cbio}Biografia do ChatAi" hint="{=vi_h_ap_cbio}Usa a biografia gerada pelo ChatAi (biography.txt, só leitura) quando existir." />
+    <Setting id="AiProfiles.UseEncyclopedia" type="bool" default="true" name="{=vi_s_ap_ency}Texto da enciclopédia" hint="{=vi_h_ap_ency}Sem biografia do ChatAi, usa o texto da enciclopédia do jogo." />
+    <Setting id="AiProfiles.HistoryEntries" type="int" default="5" min="0" max="20" name="{=vi_s_ap_hist}Feitos recentes" hint="{=vi_h_ap_hist}Quantos registros recentes das vilas (investimentos, saques, manutenção não paga) do clã entram no perfil." />
+    <Setting id="AiProfiles.RelationCandidates" type="int" default="6" min="0" max="20" name="{=vi_s_ap_rel}Clãs para aliados/inimigos" hint="{=vi_h_ap_rel}Quantos clãs do reino (os de relação mais forte, a favor ou contra) a IA considera para aliados e inimigos." />
+    <Setting id="AiProfiles.RelationThreshold" type="int" default="30" min="1" max="100" perSave="true" name="{=vi_s_ap_relth}Relação para aliado/inimigo" hint="{=vi_h_ap_relth}Sem IA: relação a partir da qual um clã é aliado (ou, negativa, inimigo). Também é a escala da lealdade ao governante." />
+    <Setting id="AiProfiles.IncludeMinorFactions" type="bool" default="false" perSave="true" name="{=vi_s_ap_minor}Incluir facções menores" hint="{=vi_h_ap_minor}Gera perfil também para facções menores sem reino." />
+    <Setting id="AiProfiles.RequestsPerDay" type="int" default="2" min="1" max="50" name="{=vi_s_ap_rpd}Chamadas por dia" hint="{=vi_h_ap_rpd}Máximo de lotes de perfis pedidos à IA por dia de jogo (também vale o limite geral da IA)." />
+    <Setting id="AiProfiles.Model" type="string" default="" name="{=vi_s_ap_model}Modelo" hint="{=vi_h_ap_model}Modelo só para os perfis. Vazio = o modelo da IA externa." />
+    <Setting id="AiProfiles.Temperature" type="float" default="0.4" min="0" max="2" format="0.00" name="{=vi_s_ap_temp}Temperatura" hint="{=vi_h_ap_temp}Criatividade da resposta. Baixa = mais fiel aos traços." />
+    <Setting id="AiProfiles.MaxTokens" type="int" default="8000" min="200" max="16000" name="{=vi_s_ap_tok}Tokens de resposta" hint="{=vi_h_ap_tok}Máximo de tokens da resposta de um lote." />
+    <Setting id="AiProfiles.SummaryMaxWords" type="int" default="50" min="10" max="200" name="{=vi_s_ap_words}Palavras do resumo" hint="{=vi_h_ap_words}Tamanho pedido para o resumo de cada clã." />
+    <Setting id="AiProfiles.SummaryMaxChars" type="int" default="500" min="50" max="2000" name="{=vi_s_ap_chars}Limite do resumo" hint="{=vi_h_ap_chars}Caracteres guardados do resumo (o resto é cortado)." />
+    <Setting id="AiProfiles.Language" type="string" default="English" name="{=vi_s_ap_lang}Idioma" hint="{=vi_h_ap_lang}Idioma do resumo e dos valores. Inglês gasta menos tokens." />
+  </Group>
+
+  <!-- ═══════════════ 7.2 IA – Tribunal ═══════════════ -->
+  <Group id="Court" name="{=vi_g_court}7.2 IA – Tribunal">
+    <Setting id="Court.Enabled" type="bool" default="true" perSave="true" name="{=vi_s_ct_enabled}Tribunal ativo" hint="{=vi_h_ct_enabled}Sessões da corte do reino (julgamentos). Só funciona com a IA externa conectada." />
+    <Setting id="Court.JurySize" type="int" default="5" min="1" max="15" perSave="true" name="{=vi_s_ct_jurysize}Casas no júri" hint="{=vi_h_ct_jurysize}Quantas casas o governante sorteia para opinar (sem contar acusador, réu e o clã do governante)." />
+    <Setting id="Court.AutoScope" type="option" default="All" perSave="true" name="{=vi_s_ct_scope}Acusações dos lordes de IA" hint="{=vi_h_ct_scope}Onde os lordes de IA abrem julgamentos sozinhos. Cada reino faz uma sessão a cada intervalo; só há caso se as regras acharem um motivo forte (sem motivo, nenhuma chamada à IA). Reinos sem o jogador se resolvem sozinhos.">
+      <Option value="All" name="{=vi_o_ct_scope_all}Todos os reinos" />
+      <Option value="PlayerKingdom" name="{=vi_o_ct_scope_pk}Só o reino do jogador" />
+      <Option value="Off" name="{=vi_o_ct_scope_off}Desligado" />
+    </Setting>
+    <Setting id="Court.SessionIntervalDays" type="int" default="21" min="3" max="336" perSave="true" name="{=vi_s_ct_interval}Intervalo das sessões (dias)" hint="{=vi_h_ct_interval}A cada quantos dias (ano de 84) a corte de cada reino se reúne. No máximo um caso por sessão." />
+    <Setting id="Court.MinMotive" type="float" default="4" min="0.5" max="20" format="0.0" perSave="true" name="{=vi_s_ct_motive}Motivo mínimo" hint="{=vi_h_ct_motive}Força mínima da queixa para um lorde acusar. Soma dos fatos (execução, feudo perdido, revolta, mau governo, saque, manutenção não paga, rumor), ajustada pelo papel do acusador, traços e relação. Maior = menos julgamentos." />
+    <Setting id="Court.MotiveUnpaid" type="float" default="2" min="0" max="10" format="0.0" perSave="true" name="{=vi_s_ct_m_unpaid}Peso: manutenção não paga" hint="{=vi_h_ct_m_unpaid}Quanto cada registro recente de manutenção não paga soma ao motivo contra o clã." />
+    <Setting id="Court.MotiveRaid" type="float" default="3" min="0" max="10" format="0.0" perSave="true" name="{=vi_s_ct_m_raid}Peso: saque no próprio reino" hint="{=vi_h_ct_m_raid}Quanto cada saque recente a uma vila do próprio reino soma ao motivo contra o clã." />
+    <Setting id="Court.FactDays" type="int" default="84" min="7" max="336" perSave="true" name="{=vi_s_ct_factdays}Memória das queixas (dias)" hint="{=vi_h_ct_factdays}Por quantos dias (ano de 84) um fato (execução, feudo perdido, revolta, rumor) ainda pode virar acusação." />
+    <Setting id="Court.GrudgeOnly" type="bool" default="false" perSave="true" name="{=vi_s_ct_grudge}Inimizade basta" hint="{=vi_h_ct_grudge}Ligado: uma relação ruim sozinha já é motivo (comportamento antigo). Desligado: precisa de um fato; a relação só aumenta ou diminui a vontade de acusar." />
+    <Setting id="Court.RelationFactor" type="float" default="0.3" min="0" max="1" format="0.00" perSave="true" name="{=vi_s_ct_relfactor}Peso da relação" hint="{=vi_h_ct_relfactor}Quanto a relação muda o motivo: relação -50 ou pior multiplica por (1 + este valor); +50 ou melhor, por (1 - este valor)." />
+    <Setting id="Court.TraitWeight" type="float" default="0.2" min="0" max="0.5" format="0.00" perSave="true" name="{=vi_s_ct_traitw}Peso dos traços" hint="{=vi_h_ct_traitw}Cada nível do traço ligado ao fato (misericórdia em execuções, honra em revoltas e rumores...) multiplica o motivo do acusador por (1 + este valor)." />
+    <Setting id="Court.RoleVictim" type="float" default="1.5" min="0" max="3" format="0.00" perSave="true" name="{=vi_s_ct_rvictim}Papel: vítima" hint="{=vi_h_ct_rvictim}Multiplicador quando quem acusa é a casa ofendida (vila saqueada, executado da própria casa)." />
+    <Setting id="Court.RoleKin" type="float" default="1.25" min="0" max="3" format="0.00" perSave="true" name="{=vi_s_ct_rkin}Papel: parente" hint="{=vi_h_ct_rkin}Multiplicador quando quem acusa é parente da vítima (pai, mãe, cônjuge, filho, irmão) em outra casa." />
+    <Setting id="Court.RoleRuler" type="float" default="1" min="0" max="3" format="0.00" perSave="true" name="{=vi_s_ct_rruler}Papel: governante" hint="{=vi_h_ct_rruler}Multiplicador quando quem acusa é o governante (ofensas contra o reino: feudo perdido, revolta, mau governo)." />
+    <Setting id="Court.RoleThird" type="float" default="0.6" min="0" max="3" format="0.00" perSave="true" name="{=vi_s_ct_rthird}Papel: terceiro" hint="{=vi_h_ct_rthird}Multiplicador quando quem acusa é uma casa sem ligação com o fato, movida pelos traços." />
+    <Setting id="Court.MotiveExecution" type="float" default="6" min="0" max="20" format="0.0" perSave="true" name="{=vi_s_ct_m_exec}Peso: execução" hint="{=vi_h_ct_m_exec}Motivo base quando um lorde executa alguém." />
+    <Setting id="Court.MotiveFiefLost" type="float" default="3" min="0" max="20" format="0.0" perSave="true" name="{=vi_s_ct_m_fief}Peso: feudo perdido" hint="{=vi_h_ct_m_fief}Motivo base quando um lorde perde uma cidade ou castelo num cerco." />
+    <Setting id="Court.MotiveRebellion" type="float" default="5" min="0" max="20" format="0.0" perSave="true" name="{=vi_s_ct_m_rebel}Peso: revolta" hint="{=vi_h_ct_m_rebel}Motivo base quando um feudo se revolta contra o seu senhor." />
+    <Setting id="Court.MotiveMisrule" type="float" default="4" min="0" max="20" format="0.0" perSave="true" name="{=vi_s_ct_m_misrule}Peso: mau governo" hint="{=vi_h_ct_m_misrule}Motivo base quando um feudo passa muitos dias com lealdade ou segurança baixas, ou sem comida." />
+    <Setting id="Court.MotiveRumor" type="float" default="1.5" min="0" max="20" format="0.0" perSave="true" name="{=vi_s_ct_m_rumor}Peso: rumor" hint="{=vi_h_ct_m_rumor}Motivo base de um rumor de taverna do ChatAi que cita o lorde. Sozinho raramente basta; vira prova citada na acusação." />
+    <Setting id="Court.MotiveHoard" type="float" default="1.5" min="0" max="20" format="0.0" perSave="true" name="{=vi_s_ct_m_hoard}Peso: acúmulo de feudos" hint="{=vi_h_ct_m_hoard}Motivo base contra quem tem muitos feudos, para casas sem nenhum." />
+    <Setting id="Court.MisruleLoyalty" type="int" default="25" min="0" max="100" perSave="true" name="{=vi_s_ct_misloy}Mau governo: lealdade" hint="{=vi_h_ct_misloy}Abaixo desta lealdade o dia conta como mau governo." />
+    <Setting id="Court.MisruleSecurity" type="int" default="20" min="0" max="100" perSave="true" name="{=vi_s_ct_missec}Mau governo: segurança" hint="{=vi_h_ct_missec}Abaixo desta segurança o dia conta como mau governo. Comida zerada também conta (fora de cerco)." />
+    <Setting id="Court.MisruleDays" type="int" default="14" min="1" max="84" perSave="true" name="{=vi_s_ct_misdays}Mau governo: dias seguidos" hint="{=vi_h_ct_misdays}Quantos dias seguidos (ano de 84) de mau governo viram uma queixa." />
+    <Setting id="Court.HoardMinFiefs" type="int" default="4" min="1" max="30" perSave="true" name="{=vi_s_ct_hoardmin}Acúmulo: mínimo de feudos" hint="{=vi_h_ct_hoardmin}A partir de quantos feudos um clã é visto como acumulador." />
+    <Setting id="Court.WorldEvents" type="bool" default="true" perSave="true" name="{=vi_s_ct_worldev}Ler eventos do ChatAi" hint="{=vi_h_ct_worldev}Lê o world_events.json do ChatAi (só leitura, sem IA) para os rumores de taverna." />
+    <Setting id="Court.RumorCount" type="int" default="15" min="0" max="50" perSave="true" name="{=vi_s_ct_rumorcnt}Rumores lidos" hint="{=vi_h_ct_rumorcnt}Quantos rumores mais recentes do ChatAi são considerados. 0 = nenhum." />
+    <Setting id="Court.RumorMaxPerCase" type="int" default="2" min="0" max="10" perSave="true" name="{=vi_s_ct_rumormax}Rumores por caso" hint="{=vi_h_ct_rumormax}Quantos rumores no máximo somam ao motivo de um mesmo caso." />
+    <Setting id="Court.PlayerCanBeAccused" type="bool" default="true" perSave="true" name="{=vi_s_ct_playerdef}Jogador pode ser réu" hint="{=vi_h_ct_playerdef}Os lordes de IA podem acusar você. Você escreve a sua defesa na tela da corte." />
+    <Setting id="Court.PlayerMaxChars" type="int" default="400" min="50" max="500" name="{=vi_s_ct_pmax}Tamanho da sua fala" hint="{=vi_h_ct_pmax}Máximo de caracteres de cada fala sua na corte." />
+    <Setting id="Court.ViewHotkey" type="option" default="F9" name="{=vi_s_ct_key}Tecla da corte" hint="{=vi_h_ct_key}No mapa: abre o caso em que você participa ou o último julgamento do seu reino, para ler. Também: statecraft.court view.">
+      <Option value="None" name="{=vi_o_none}Nenhuma" />
+      <Option value="F9" name="F9" />
+      <Option value="F10" name="F10" />
+      <Option value="F11" name="F11" />
+      <Option value="F12" name="F12" />
+    </Setting>
+    <Setting id="Court.ViewHotkeyCtrl" type="bool" default="true" name="{=vi_s_ct_keyctrl}Exigir Ctrl" hint="{=vi_h_ct_keyctrl}A tecla da corte só funciona com Ctrl pressionado." />
+    <Setting id="Court.ExcludePlayerFromJury" type="bool" default="false" perSave="true" name="{=vi_s_ct_excludeplayerfromjury}Jogador fora do júri" hint="{=vi_h_ct_excludeplayerfromjury}O clã do jogador nunca é sorteado para o júri. Desligado: quando sorteado, você fala por último no júri, na tela da corte (a IA nunca vota por você)." />
+    <Setting id="Court.AccuseInfluenceCost" type="int" default="50" min="0" max="1000" perSave="true" name="{=vi_s_ct_accuseinfluencecost}Influência para acusar" hint="{=vi_h_ct_accuseinfluencecost}Custo pago pelo clã acusador para abrir o processo." />
+    <Setting id="Court.OverruleInfluenceCost" type="int" default="100" min="0" max="2000" perSave="true" name="{=vi_s_ct_overruleinfluencecost}Influência para contrariar o júri" hint="{=vi_h_ct_overruleinfluencecost}Custo pago pelo governante para dar um veredito diferente do júri. Sem influência, vale o júri." />
+    <Setting id="Court.ImmunityDays" type="int" default="21" min="0" max="336" perSave="true" name="{=vi_s_ct_immunitydays}Imunidade após julgamento (dias)" hint="{=vi_h_ct_immunitydays}Dias (ano de 84) em que o réu não pode ser julgado de novo." />
+    <Setting id="Court.FineMax" type="int" default="50000" min="0" max="1000000" perSave="true" name="{=vi_s_ct_finemax}Multa máxima" hint="{=vi_h_ct_finemax}Teto absoluto de uma multa. Ela também nunca passa do que o clã pode pagar sem tocar na reserva." />
+    <Setting id="Court.FineDestination" type="option" default="Houses" perSave="true" name="{=vi_s_ct_finedest}Destino da multa" hint="{=vi_h_ct_finedest}Para onde vai o ouro das multas. Padrão: dividido igualmente entre todas as casas do reino (menos a do réu). 'Escolha da IA' deixa o governante decidir no julgamento.">
+      <Option value="Houses" name="{=vi_o_ct_houses}Todas as casas" />
+      <Option value="Ruler" name="{=vi_o_ct_ruler}Governante" />
+      <Option value="Victim" name="{=vi_o_ct_victim}Acusador (indenização)" />
+      <Option value="AiChoice" name="{=vi_o_ct_aichoice}Escolha da IA" />
+    </Setting>
+    <Setting id="Court.AllowCompensation" type="bool" default="true" perSave="true" name="{=vi_s_ct_comp}Indenização a uma casa" hint="{=vi_h_ct_comp}Com o destino 'Todas as casas': em casos raros de ofensa pessoal contra uma casa (adultério, dano a um parente, roubo do clã), o governante pode dar a multa inteira à casa ofendida, explicando o motivo."  />
+    <Setting id="Court.LordReserve" type="int" default="10000" min="0" max="500000" perSave="true" name="{=vi_s_ct_lordreserve}Reserva de cada lorde" hint="{=vi_h_ct_lordreserve}Ouro que cada lorde sempre mantém: multas e contribuições só saem do que passa disso." />
+    <Setting id="Court.MaxSpareFraction" type="float" default="0.5" min="0.05" max="1" format="0.00" perSave="true" name="{=vi_s_ct_maxsparefraction}Fração máxima do excedente" hint="{=vi_h_ct_maxsparefraction}Do ouro acima da reserva, quanto pode ser tirado de uma vez." />
+    <Setting id="Court.KingdomButton" type="bool" default="true" name="{=vi_s_ct_kingdombutton}Botão na tela do reino" hint="{=vi_h_ct_kingdombutton}Mostra o botão &quot;Corte do reino&quot; na tela do reino (tecla K): acusar um lorde, fazer uma petição ou ler o último caso." />
+    <Setting id="Court.ButtonMarginLeft" type="int" default="600" min="0" max="3000" name="{=vi_s_ct_buttonmarginleft}Botão: distância da esquerda" hint="{=vi_h_ct_buttonmarginleft}Posição do botão &quot;Corte do reino&quot; na tela do reino, em pixels a partir do canto inferior esquerdo." />
+    <Setting id="Court.ButtonMarginBottom" type="int" default="110" min="0" max="2000" name="{=vi_s_ct_buttonmarginbottom}Botão: distância de baixo" hint="{=vi_h_ct_buttonmarginbottom}Posição vertical do botão &quot;Corte do reino&quot;, em pixels a partir de baixo." />
+    <Setting id="Court.PetitionEnabled" type="bool" default="true" perSave="true" name="{=vi_s_ct_petitionenabled}Petições de apoio" hint="{=vi_h_ct_petitionenabled}Lordes (e o jogador) podem pedir à corte ouro para uma vila ou projeto. Se aprovada, as casas do reino contribuem em partes iguais, sem nunca chegar perto da falência." />
+    <Setting id="Court.PetitionInfluenceCost" type="int" default="20" min="0" max="500" perSave="true" name="{=vi_s_ct_petitioninfluencecost}Custo de influência da petição" hint="{=vi_h_ct_petitioninfluencecost}Influência que o requerente paga para levar a petição à corte (devolvida se o caso for arquivado)." />
+    <Setting id="Court.PetitionMin" type="int" default="1000" min="100" max="100000" perSave="true" name="{=vi_s_ct_petitionmin}Petição mínima" hint="{=vi_h_ct_petitionmin}Menor valor que se pode pedir." />
+    <Setting id="Court.PetitionMax" type="int" default="100000" min="1000" max="2000000" perSave="true" name="{=vi_s_ct_petitionmax}Petição máxima" hint="{=vi_h_ct_petitionmax}Maior valor que se pode pedir (e conceder)." />
+    <Setting id="Court.PetitionCooldownDays" type="int" default="42" min="0" max="336" perSave="true" name="{=vi_s_ct_petitioncooldowndays}Intervalo entre petições (dias)" hint="{=vi_h_ct_petitioncooldowndays}Dias (ano de 84) até o mesmo clã poder pedir de novo, aprovado ou não." />
+    <Setting id="Court.PetitionPlayerPays" type="bool" default="true" perSave="true" name="{=vi_s_ct_petitionplayerpays}Seu clã contribui" hint="{=vi_h_ct_petitionplayerpays}Se aprovada uma petição de outro clã, o seu clã também paga a parte dele (com aviso). Desligado: seu clã fica fora da divisão." />
+    <Setting id="Court.PetitionSpendDays" type="int" default="14" min="1" max="168" perSave="true" name="{=vi_s_ct_petitionspenddays}Prazo para gastar (dias)" hint="{=vi_h_ct_petitionspenddays}Dias (ano de 84) para o requerente gastar o ouro em obras na vila. Lordes de IA tentam iniciar a obra na hora." />
+    <Setting id="Court.EmbezzleTolerance" type="float" default="0.2" min="0" max="1" format="0.00" perSave="true" name="{=vi_s_ct_embezzletolerance}Tolerância de desvio" hint="{=vi_h_ct_embezzletolerance}Fração do valor concedido que pode sobrar sem ser desvio. Ex.: 0,2 = gastar ao menos 80%. Pedir mais do que a obra custa e embolsar a diferença conta como desvio." />
+    <Setting id="Court.EmbezzleDetectChance" type="float" default="0.6" min="0" max="1" format="0.00" perSave="true" name="{=vi_s_ct_embezzledetectchance}Chance de descobrir o desvio" hint="{=vi_h_ct_embezzledetectchance}No fim do prazo, chance de alguém notar o desvio. Descoberto, a casa que mais pagou abre um julgamento por desvio de fundos (o jogador também pode ser o réu)." />
+    <Setting id="Court.AutoPetitions" type="bool" default="true" perSave="true" name="{=vi_s_ct_autopetitions}Petições dos lordes de IA" hint="{=vi_h_ct_autopetitions}Nas sessões automáticas, lordes de IA sem ouro para uma obra que querem podem pedir à corte." />
+    <Setting id="Court.PetitionChance" type="float" default="0.5" min="0" max="1" format="0.00" perSave="true" name="{=vi_s_ct_petitionchance}Chance de petição na sessão" hint="{=vi_h_ct_petitionchance}Em cada sessão automática, chance de a pauta ser uma petição (se algum lorde tiver uma) em vez de uma acusação." />
+    <Setting id="Court.PetitionGreedMarkup" type="float" default="0.5" min="0" max="3" format="0.00" perSave="true" name="{=vi_s_ct_petitiongreedmarkup}Exagero dos gananciosos" hint="{=vi_h_ct_petitiongreedmarkup}Lordes gananciosos ou ardilosos (perfil do clã) pedem até esta fração a mais do que a obra custa." />
+    <Setting id="Court.RelationPenaltyMax" type="int" default="20" min="0" max="100" perSave="true" name="{=vi_s_ct_relationpenaltymax}Pena máxima de relação" hint="{=vi_h_ct_relationpenaltymax}Maior perda de relação do réu com o governante." />
+    <Setting id="Court.RenownPenaltyMax" type="int" default="50" min="0" max="1000" perSave="true" name="{=vi_s_ct_renownpenaltymax}Pena máxima de renome" hint="{=vi_h_ct_renownpenaltymax}Maior perda de renome do clã do réu (o nível do clã não cai)." />
+    <Setting id="Court.FiefPenalty" type="bool" default="true" perSave="true" name="{=vi_s_ct_fiefpenalty}Pena: perder um feudo" hint="{=vi_h_ct_fiefpenalty}Para faltas graves ligadas ao governo de um feudo (abandono, fome do povo). Se a corte condenar, o feudo vai para a votação do próprio jogo sobre quem o recebe; o clã do réu fica de fora." />
+    <Setting id="Court.FiefPenaltyKeepLast" type="bool" default="true" perSave="true" name="{=vi_s_ct_fiefkeeplast}Proteger o último feudo" hint="{=vi_h_ct_fiefkeeplast}Um clã com um único feudo não pode perdê-lo pela corte." />
+    <Setting id="Court.ExpelMode" type="option" default="Vote" perSave="true" name="{=vi_s_ct_expelmode}Pena: expulsão do reino" hint="{=vi_h_ct_expelmode}Para traição ou faltas muito graves. Votação: a condenação abre a votação de expulsão do próprio jogo, e o clã sai se ela passar. Direta: a corte expulsa na hora.">
+      <Option value="Vote" name="{=vi_o_ct_expel_vote}Votação do reino" />
+      <Option value="Direct" name="{=vi_o_ct_expel_direct}Direta (decisão da corte)" />
+      <Option value="Off" name="{=vi_o_ct_expel_off}Desligada" />
+    </Setting>
+    <Setting id="Court.ConvictRelation" type="int" default="-10" min="-50" max="0" perSave="true" name="{=vi_s_ct_convictrelation}Relação réu-acusador ao condenar" hint="{=vi_h_ct_convictrelation}Mudança de relação entre o réu e o acusador quando há condenação." />
+    <Setting id="Court.AcquitRelation" type="int" default="-5" min="-50" max="0" perSave="true" name="{=vi_s_ct_acquitrelation}Relação réu-acusador ao absolver" hint="{=vi_h_ct_acquitrelation}Mudança de relação entre o réu e o acusador quando há absolvição." />
+    <Setting id="Court.JurorVoteRelation" type="int" default="2" min="0" max="20" perSave="true" name="{=vi_s_ct_jurorvoterelation}Relação pelo voto (réu/requerente)" hint="{=vi_h_ct_jurorvoterelation}Quem defende o réu (absolver) ganha esta relação com ele, e quem pede a condenação perde. Nas petições, quem apoia ganha com o requerente. Vale também para o seu voto." />
+    <Setting id="Court.JurorVoteRelationAccuser" type="int" default="1" min="0" max="20" perSave="true" name="{=vi_s_ct_jurorvoterelationaccuser}Relação pelo voto (acusador)" hint="{=vi_h_ct_jurorvoterelationaccuser}Quem vota com o acusador ganha esta relação com ele, e quem vota contra perde. Nas petições, quem rejeita perde com o requerente." />
+    <Setting id="Court.SpeechRelationMax" type="int" default="3" min="0" max="20" perSave="true" name="{=vi_s_ct_speechrelationmax}Relação pelas palavras (máx.)" hint="{=vi_h_ct_speechrelationmax}A IA aponta falas que ofendem ou agradam alguém (uma alfinetada no governante, um elogio ao réu). Cada efeito muda a relação entre os dois em no máximo este valor. 0 = desligado." />
+    <Setting id="Court.MaxStoredCases" type="int" default="30" min="5" max="200" perSave="true" name="{=vi_s_ct_maxstoredcases}Casos guardados" hint="{=vi_h_ct_maxstoredcases}Quantos julgamentos ficam no save para consulta (statecraft.court)." />
+    <Setting id="Court.NotifyChatAi" type="bool" default="true" name="{=vi_s_ct_notifychatai}Contar ao ChatAi" hint="{=vi_h_ct_notifychatai}Envia o resultado como World Event aos participantes (precisa da integração com o ChatAi)." />
+    <Setting id="Court.PublicNews" type="option" default="All" name="{=vi_s_ct_news}Notícia pública no ChatAi" hint="{=vi_h_ct_news}O resultado vira notícia que todos os NPCs do ChatAi conhecem (o ChatAi põe as 5 notícias públicas mais recentes no prompt de cada NPC). Os participantes recebem o evento de qualquer forma.">
+      <Option value="All" name="{=vi_o_ct_news_all}Todos os julgamentos" />
+      <Option value="Convictions" name="{=vi_o_ct_news_conv}Só condenações" />
+      <Option value="Off" name="{=vi_o_ct_news_off}Desligado" />
+    </Setting>
+    <Setting id="Court.ShowResult" type="option" default="PlayerKingdom" name="{=vi_s_ct_showresult}Janela com o resultado" hint="{=vi_h_ct_showresult}Quando a corte decide, mostra uma janela com o veredito e a pena, com um botão para ler a sessão. Casos em que você participa sempre aparecem (exceto com Desligado). Aparece quando o mapa estiver livre.">
+      <Option value="PlayerKingdom" name="{=vi_o_ct_showresult_pk}Só o reino do jogador" />
+      <Option value="All" name="{=vi_o_ct_showresult_all}Todos os reinos" />
+      <Option value="Off" name="{=vi_o_ct_showresult_off}Desligado" />
+    </Setting>
+    <Setting id="Court.HistoryEntries" type="int" default="6" min="0" max="20" name="{=vi_s_ct_historyentries}Feitos no dossiê" hint="{=vi_h_ct_historyentries}Quantos registros recentes das vilas do clã do réu vão como fatos para a IA." />
+    <Setting id="Court.BioMaxChars" type="int" default="400" min="0" max="3000" name="{=vi_s_ct_biomaxchars}Biografia no dossiê" hint="{=vi_h_ct_biomaxchars}Caracteres da biografia do réu e do acusador (ChatAi ou enciclopédia). 0 = só traços." />
+    <Setting id="Court.SpeechMaxWords" type="int" default="40" min="10" max="150" name="{=vi_s_ct_speechmaxwords}Palavras por fala" hint="{=vi_h_ct_speechmaxwords}Tamanho de cada fala na sessão." />
+    <Setting id="Court.Language" type="string" default="Portuguese (Brazil)" name="{=vi_s_ct_language}Idioma das falas" hint="{=vi_h_ct_language}Idioma em que a IA escreve a sessão." />
+    <Setting id="Court.Model" type="string" default="" name="{=vi_s_ct_model}Modelo" hint="{=vi_h_ct_model}Modelo só para o tribunal. Vazio = o modelo da IA externa." />
+    <Setting id="Court.Temperature" type="float" default="0.8" min="0" max="2" format="0.00" name="{=vi_s_ct_temperature}Temperatura" hint="{=vi_h_ct_temperature}Criatividade das falas." />
+    <Setting id="Court.MaxTokens" type="int" default="6000" min="300" max="16000" name="{=vi_s_ct_maxtokens}Tokens de resposta" hint="{=vi_h_ct_maxtokens}Máximo de tokens da resposta de uma sessão." />
+  </Group>
+
+  <!-- ═══════════════ 8. Interface (Global) ═══════════════ -->
+  <Group id="Ui" name="{=vi_g_ui}8. Interface">
+    <Setting id="Ui.ShowCost" type="bool" default="true" name="{=vi_s_ui_cost}Mostrar custo" hint="{=vi_h_ui_col}Coluna na lista de projetos." />
+    <Setting id="Ui.ShowGain" type="bool" default="true" name="{=vi_s_ui_gain}Mostrar ganho" hint="{=vi_h_ui_col}Coluna na lista de projetos." />
+    <Setting id="Ui.ShowAiRule" type="bool" default="true" name="{=vi_s_ui_ai}Mostrar regra de IA" hint="{=vi_h_ui_col}Coluna na lista de projetos." />
+    <Setting id="Ui.ShowPositive" type="bool" default="true" name="{=vi_s_ui_pos}Mostrar bônus positivos" hint="{=vi_h_ui_col}Coluna na lista de projetos." />
+    <Setting id="Ui.ShowNegative" type="bool" default="true" name="{=vi_s_ui_neg}Mostrar bônus negativos" hint="{=vi_h_ui_col}Coluna na lista de projetos." />
+    <Setting id="Ui.SortBy" type="option" default="Name" name="{=vi_s_sort}Ordenar por" hint="{=vi_h_sort}Ordem da lista de projetos.">
+      <Option value="Name" name="{=vi_o_name}Nome" />
+      <Option value="Cost" name="{=vi_o_cost}Custo" />
+      <Option value="Gain" name="{=vi_o_gainsort}Ganho" />
+    </Setting>
+    <Setting id="Ui.SortDescending" type="bool" default="false" name="{=vi_s_desc}Ordem decrescente" hint="{=vi_h_desc}Inverte a ordenação." />
+    <Setting id="Ui.MaxRows" type="int" default="100" min="5" max="500" name="{=vi_s_maxrows}Tamanho máximo da lista" hint="{=vi_h_maxrows}Linhas exibidas na tela de projetos." />
+  </Group>
+
+  <!-- ═══════════════ 9. Extensibilidade (Global) ═══════════════ -->
+  <Group id="Ext" name="{=vi_g_ext}9. Extensibilidade">
+    <Setting id="Ext.AllowThirdPartyProjects" type="bool" default="true" name="{=vi_s_3pproj}Permitir projetos de terceiros" hint="{=vi_h_3p}Projetos de outros mods (C# ou village_projects.xml). As entradas no MCM se atualizam ao carregar uma campanha." />
+    <Setting id="Ext.AllowThirdPartyEvents" type="bool" default="true" name="{=vi_s_3pevt}Permitir eventos de terceiros" hint="{=vi_h_3p}Eventos de outros mods. As entradas no MCM se atualizam ao carregar uma campanha." />
+    <Setting id="Ext.StrictValidation" type="bool" default="false" requiresRestart="true" name="{=vi_s_strict}Validação estrita" hint="{=vi_h_strict}Ligado: qualquer aviso rejeita o projeto/evento. Desligado: só erros rejeitam." />
+    <Setting id="Ext.LogLevel" type="option" default="Info" name="{=vi_s_loglevel}Nível de log" hint="{=vi_h_loglevel}Detalhe do arquivo Documents\Mount and Blade II Bannerlord\Configs\Statecraft\Statecraft.log.">
+      <Option value="Debug" name="Debug" />
+      <Option value="Info" name="Info" />
+      <Option value="Warning" name="{=vi_o_warning}Aviso" />
+      <Option value="Error" name="{=vi_o_error}Erro" />
+    </Setting>
+  </Group>
+
+  <!-- ═══════════════ 9.1 ChatAi ═══════════════ -->
+  <!-- Optional: only does anything when the ChatAi mod is loaded. Texts reach the NPCs through ChatAi's world events. -->
+  <Group id="ChatAi" name="{=vi_g_chatai}9.1 Integração com ChatAi">
+    <Setting id="ChatAi.Enabled" type="bool" default="true" perSave="true"
+             name="{=vi_s_cai_on}Contar aos NPCs do ChatAi" hint="{=vi_h_cai_on}Se o ChatAi estiver instalado, os lordes e notáveis envolvidos ficam sabendo dos investimentos e eventos da vila (aparecem nos eventos recentes deles; requer World Events ligado no ChatAi)." />
+    <Setting id="ChatAi.NotifyLordInvestments" type="bool" default="true" perSave="true"
+             name="{=vi_s_cai_lords}Incluir investimentos dos lordes" hint="{=vi_h_cai_lords}Também avisar sobre investimentos feitos pela IA dos lordes, não só pelos seus." />
+    <Setting id="ChatAi.NotifyCompletion" type="bool" default="true" perSave="true"
+             name="{=vi_s_cai_done}Avisar obras concluídas" hint="{=vi_h_cai_done}Avisar quando um projeto fica pronto." />
+    <Setting id="ChatAi.NotifyVillageEvents" type="bool" default="true" perSave="true"
+             name="{=vi_s_cai_ev}Avisar eventos da vila" hint="{=vi_h_cai_ev}Avisar o dono e os notáveis sobre frio, bandidos, catástrofes e boas colheitas." />
+    <Setting id="ChatAi.IncludeNotables" type="bool" default="true" perSave="true"
+             name="{=vi_s_cai_not}Incluir notáveis da vila" hint="{=vi_h_cai_not}Além do investidor e do dono, os notáveis da vila (chefe etc.) também ficam sabendo." />
+    <Setting id="ChatAi.PublicNewsMinCost" type="int" default="15000" min="0" max="1000000" perSave="true"
+             name="{=vi_s_cai_pub}Custo para virar notícia pública" hint="{=vi_h_cai_pub}Investimentos a partir deste valor viram boato que todos os NPCs ouvem. 0 = nunca." />
+    <Setting id="ChatAi.Dossier" type="bool" default="true" perSave="true"
+             name="{=vi_s_cai_dos}Dossiê das vilas nos NPCs" hint="{=vi_h_cai_dos}Uma vez por dia, cada lorde dono, notável, benfeitor ou malfeitor recebe na ficha do ChatAi um resumo das vilas que lhe dizem respeito. Só NPCs com quem já houve conversa. Desligar remove o resumo." />
+    <Setting id="ChatAi.DossierMaxVillages" type="int" default="4" min="1" max="20" perSave="true"
+             name="{=vi_s_cai_dvil}Vilas por dossiê" hint="{=vi_h_cai_dvil}Máximo de vilas detalhadas no resumo de um lorde (as com mais acontecimentos recentes primeiro)." />
+    <Setting id="ChatAi.DossierMaxRelations" type="int" default="5" min="0" max="20" perSave="true"
+             name="{=vi_s_cai_drel}Lembranças de outras vilas" hint="{=vi_h_cai_drel}Máximo de linhas sobre como outras vilas veem o NPC (benfeitor ou malfeitor)." />
+    <Setting id="ChatAi.DossierMaxChars" type="int" default="1500" min="200" max="6000" perSave="true"
+             name="{=vi_s_cai_dchr}Tamanho máximo do dossiê" hint="{=vi_h_cai_dchr}Caracteres no máximo (vai em todo prompt do NPC: mais texto = mais custo)." />
+    <Setting id="ChatAi.Deals" type="bool" default="false" perSave="true"
+             name="{=vi_s_cai_deal}Acordos pelo chat (experimental)" hint="{=vi_h_cai_deal}Um lorde convencido numa conversa do ChatAi pode financiar um projeto numa vila dele. Precisa do Planning Step do ChatAi ligado. A IA só sugere: o mod confere dono, ouro, limites e (opcional) os traços do lorde." />
+    <Setting id="ChatAi.DealsConfirm" type="bool" default="true" perSave="true"
+             name="{=vi_s_cai_dconf}Confirmar acordos" hint="{=vi_h_cai_dconf}Pergunta antes de executar um acordo detectado na conversa (protege contra erro de leitura da IA)." />
+    <Setting id="ChatAi.DealsRespectTraits" type="bool" default="true" perSave="true"
+             name="{=vi_s_cai_dtrait}Acordos respeitam os traços" hint="{=vi_h_cai_dtrait}Recusa projetos que o lorde acharia lentos demais para se pagar (mesma regra da IA dos lordes)." />
+    <Setting id="ChatAi.DealsMaxOptions" type="int" default="6" min="1" max="20" perSave="true"
+             name="{=vi_s_cai_dopt}Opções na ficha do lorde" hint="{=vi_h_cai_dopt}Quantos projetos possíveis (com custo e payback) a ficha do lorde lista para ele poder negociar." />
+    <Setting id="ChatAi.DealsCooldownDays" type="int" default="14" min="0" max="336" perSave="true"
+             name="{=vi_s_cai_dcd}Intervalo entre acordos (dias)" hint="{=vi_h_cai_dcd}Dias (ano de referência de 84) até o mesmo lorde aceitar outro acordo. 0 = sem limite." />
+    <Setting id="ChatAi.DealsScanIntervalHours" type="int" default="1" min="1" max="24" perSave="true"
+             name="{=vi_s_cai_dscan}Verificar acordos a cada (horas)" hint="{=vi_h_cai_dscan}De quantas em quantas horas de jogo o mod lê as conversas novas do ChatAi." />
+  </Group>
+
+  <!-- ═══════════════ 9.2 Histórico ═══════════════ -->
+  <Group id="Dossier" name="{=vi_g_dossier}9.2 Histórico das vilas">
+    <Setting id="Dossier.MaxEntries" type="int" default="20" min="1" max="200" perSave="true"
+             name="{=vi_s_dos_max}Registros por vila" hint="{=vi_h_dos_max}Quantos acontecimentos (investimentos, saques, manutenção não paga, eventos) cada vila guarda; os mais antigos são esquecidos." />
+  </Group>
+
+  <!-- ═══════════════ 10. Desenvolvimento (tudo Global) ═══════════════ -->
+  <Group id="Dev" name="{=vi_g_dev}10. Desenvolvimento">
+    <Setting id="Dev.PanelEnabled" type="bool" default="true" name="{=vi_s_dev_on}Painel de desenvolvimento" hint="{=vi_h_dev_on}Painel lateral (WebView2) com logs e atividade do mod. Requer o Microsoft Edge WebView2 Runtime (já vem no Windows 10/11). Não funciona em tela cheia exclusiva: use janela ou tela cheia sem bordas." />
+    <Setting id="Dev.PanelHotkey" type="option" default="F10" name="{=vi_s_dev_key}Tecla do painel" hint="{=vi_h_dev_key}Abre e fecha o painel. Também: comando de console statecraft.panel.">
+      <Option value="None" name="{=vi_o_none}Nenhuma" />
+      <Option value="F9" name="F9" />
+      <Option value="F10" name="F10" />
+      <Option value="F11" name="F11" />
+      <Option value="F12" name="F12" />
+    </Setting>
+    <Setting id="Dev.PanelHotkeyCtrl" type="bool" default="true" name="{=vi_s_dev_ctrl}Exigir Ctrl" hint="{=vi_h_dev_ctrl}A tecla do painel só funciona com Ctrl pressionado (evita conflito com atalhos do jogo e de outros mods)." />
+    <Setting id="Dev.PanelWidthPercent" type="int" default="35" min="20" max="70" name="{=vi_s_dev_width}Largura do painel (%)" hint="{=vi_h_dev_width}Largura do painel em porcentagem da janela do jogo; ele fica preso à borda direita." />
+    <Setting id="Dev.LogBufferSize" type="int" default="3000" min="100" max="20000" name="{=vi_s_dev_buffer}Linhas de log no painel" hint="{=vi_h_dev_buffer}Quantas linhas recentes o painel guarda em memória (inclui Debug, mesmo se o arquivo de log estiver em Info)." />
+    <Setting id="Dev.RefreshMs" type="int" default="1000" min="250" max="10000" name="{=vi_s_dev_refresh}Atualização (ms)" hint="{=vi_h_dev_refresh}Intervalo com que o painel busca novas linhas e atividade." />
+  </Group>
+
+  <!--
+    Templates of the per-project/per-event settings, generated at runtime from the registry
+    (they show up on the MCM screen "Statecraft - Projetos e eventos"). Ids get the prefix:
+      Project.{projectId}.Enabled / CostMultiplier / GainMultiplier
+      Event.{eventId}.Enabled / ChanceMultiplier
+    The Parameters declared by each project/event use their own limits.
+  -->
+  <DynamicTemplates projectsGroup="{=vi_g_dyn_projects}Projetos" eventsGroup="{=vi_g_dyn_events}Eventos">
+    <Template id="Project.Enabled" type="bool" default="true" name="{=vi_s_p_on}Ativado" hint="{=vi_h_p_on}Disponível para jogador e lordes. Desligar não cancela obras já iniciadas." />
+    <Template id="Project.CostMultiplier" type="float" default="1" min="0" max="10" format="0.00" name="{=vi_s_p_cost}Multiplicador de custo" hint="{=vi_h_p_cost}Aplica-se sobre o multiplicador global." />
+    <Template id="Project.GainMultiplier" type="float" default="1" min="0" max="10" format="0.00" name="{=vi_s_p_gain}Multiplicador de ganho" hint="{=vi_h_p_gain}Aplica-se sobre o multiplicador global." />
+    <Template id="Event.Enabled" type="bool" default="true" name="{=vi_s_e_on}Ativado" hint="{=vi_h_e_on}O evento pode ocorrer." />
+    <Template id="Event.ChanceMultiplier" type="float" default="1" min="0" max="10" format="0.00" name="{=vi_s_e_chance}Peso / multiplicador de chance" hint="{=vi_h_e_chance}Para catástrofes, também é o peso no sorteio do tipo." />
+  </DynamicTemplates>
+</StatecraftSettings>

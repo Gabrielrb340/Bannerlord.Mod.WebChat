@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Statecraft - Dev</title>
+<style>
+  :root {
+    --bg: #181614; --panel: #221f1b; --line: #3a332b; --text: #e8e0d2; --muted: #9c9180;
+    --accent: #d9b77a; --debug: #7f8a99; --info: #8fbf8f; --warn: #e0b45a; --error: #e8806b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 13px/1.4 "Segoe UI", system-ui, sans-serif; }
+  body { display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; gap: 4px; padding: 6px 8px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 14px; margin: 0 10px 0 2px; color: var(--accent); font-weight: 600; white-space: nowrap; }
+  .tab { background: none; border: 1px solid transparent; color: var(--muted); padding: 4px 10px; border-radius: 4px; cursor: pointer; font: inherit; }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--text); border-color: var(--line); background: var(--bg); }
+  #status { margin-left: auto; color: var(--muted); font-size: 12px; white-space: nowrap; }
+  main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  section { display: none; flex: 1; min-height: 0; flex-direction: column; }
+  section.active { display: flex; }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  .toolbar label { display: inline-flex; align-items: center; gap: 3px; color: var(--muted); cursor: pointer; user-select: none; }
+  input[type=search], select { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 3px 6px; font: inherit; }
+  input[type=search] { flex: 1; min-width: 120px; }
+  button.small { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 3px 8px; cursor: pointer; font: inherit; }
+  button.small:hover { border-color: var(--accent); }
+  button.small.on { border-color: var(--accent); color: var(--accent); }
+  .scroll { flex: 1; min-height: 0; overflow: auto; }
+  /* Logs */
+  .log { display: grid; grid-template-columns: 78px 62px 64px 1fr; gap: 6px; padding: 3px 8px; border-bottom: 1px solid #241f1a; font-family: Consolas, "Cascadia Mono", monospace; font-size: 12px; }
+  .log:hover { background: #201c18; }
+  .log .t, .log .d { color: var(--muted); }
+  .lvl { font-weight: 600; }
+  .lvl.Debug { color: var(--debug); } .lvl.Info { color: var(--info); } .lvl.Warning { color: var(--warn); } .lvl.Error { color: var(--error); }
+  .log.Error { background: #2a1a17; } .log.Warning { background: #262015; }
+  .cat { display: inline-block; padding: 0 5px; margin-right: 6px; border-radius: 3px; background: #2e2921; color: var(--accent); font-size: 11px; }
+  .msg { white-space: pre-wrap; word-break: break-word; }
+  .exc { grid-column: 1 / -1; white-space: pre-wrap; color: var(--error); font-size: 11px; display: none; padding: 4px 0 4px 12px; border-left: 2px solid var(--error); }
+  .log.open .exc { display: block; }
+  .log.hasexc { cursor: pointer; }
+  .worker { color: var(--muted); font-size: 11px; margin-left: 4px; }
+  /* Activity / config */
+  pre { margin: 0; padding: 8px; white-space: pre-wrap; font-family: Consolas, monospace; font-size: 12px; }
+  .cfg { padding: 2px 8px; border-bottom: 1px solid #241f1a; font-family: Consolas, monospace; font-size: 12px; }
+  .cfg .src { color: var(--muted); }
+  /* Villages */
+  .card { margin: 8px; padding: 8px 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+  .card h3 { margin: 0 0 4px; font-size: 14px; color: var(--accent); }
+  .card .meta { color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+  .proj { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 4px 0; border-top: 1px solid #2c2620; }
+  .proj .st { font-size: 12px; }
+  .st.Building { color: var(--warn); } .st.Operating { color: var(--info); } .st.Orphaned, .st.susp { color: var(--error); }
+  .proj .det { grid-column: 1 / -1; color: var(--muted); font-size: 12px; }
+  .empty { color: var(--muted); padding: 16px; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Statecraft · Dev</h1>
+  <button class="tab active" data-tab="logs">Logs</button>
+  <button class="tab" data-tab="activity">Atividade</button>
+  <button class="tab" data-tab="state">Vilas</button>
+  <button class="tab" data-tab="config">Config</button>
+  <span id="status">conectando…</span>
+</header>
+<main>
+  <section id="logs" class="active">
+    <div class="toolbar">
+      <label><input type="checkbox" class="lv" value="Debug" checked> Debug</label>
+      <label><input type="checkbox" class="lv" value="Info" checked> Info</label>
+      <label><input type="checkbox" class="lv" value="Warning" checked> Aviso</label>
+      <label><input type="checkbox" class="lv" value="Error" checked> Erro</label>
+      <select id="cat"><option value="">todas as categorias</option></select>
+      <input type="search" id="q" placeholder="buscar (texto ou /regex/)">
+      <button class="small on" id="follow" title="Rolar para o fim automaticamente">↓ seguir</button>
+      <button class="small" id="pause" title="Parar de buscar novas linhas">pausar</button>
+      <button class="small" id="clear" title="Limpa o buffer do painel (não mexe no arquivo de log)">limpar</button>
+    </div>
+    <div class="scroll" id="logList"></div>
+  </section>
+
+  <section id="activity">
+    <div class="toolbar"><button class="small" data-refresh="activity">atualizar</button><span class="muted">dia a dia da sessão (mesmo conteúdo de statecraft.activity)</span></div>
+    <div class="scroll"><pre id="activityText">…</pre></div>
+  </section>
+
+  <section id="state">
+    <div class="toolbar"><button class="small" data-refresh="state">atualizar</button><input type="search" id="vq" placeholder="filtrar vila, dono ou projeto"></div>
+    <div class="scroll" id="villages"></div>
+  </section>
+
+  <section id="config">
+    <div class="toolbar"><button class="small" data-refresh="config">atualizar</button><input type="search" id="cq" placeholder="filtrar (ex.: LordAi, Risk.Bandits)"></div>
+    <div class="scroll" id="cfgList"></div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const host = window.chrome && window.chrome.webview;
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const send = msg => host && host.postMessage(msg);
+
+  // ── State ──
+  const MAX_ROWS = 5000;
+  let entries = [], lastSeq = 0, paused = false, follow = true, refreshMs = 1000, activeTab = "logs";
+  const categories = new Set();
+  let stateData = null, cfgData = [];
+
+  // ── Tabs ──
+  document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
+    document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x === b));
+    document.querySelectorAll("section").forEach(s => s.classList.toggle("active", s.id === b.dataset.tab));
+    activeTab = b.dataset.tab;
+    if (activeTab !== "logs") send({ type: activeTab });
+  });
+  document.querySelectorAll("[data-refresh]").forEach(b => b.onclick = () => send({ type: b.dataset.refresh }));
+
+  // ── Log filters ──
+  const levels = () => new Set([...document.querySelectorAll(".lv:checked")].map(x => x.value));
+  let matcher = () => true;
+  function buildMatcher() {
+    const q = $("#q").value.trim();
+    if (!q) { matcher = () => true; return; }
+    const m = q.match(/^\/(.+)\/([a-z]*)$/);
+    if (m) { try { const re = new RegExp(m[1], m[2] || "i"); matcher = t => re.test(t); return; } catch { } }
+    const lower = q.toLowerCase();
+    matcher = t => t.toLowerCase().includes(lower);
+  }
+  const visible = e => levels().has(e.Level) && (!$("#cat").value || e.Category === $("#cat").value) && matcher(e.Message + " " + (e.Exception || ""));
+
+  function rowHtml(e) {
+    const cat = e.Category ? `<span class="cat">${esc(e.Category)}</span>` : "";
+    const msg = e.Category ? e.Message.slice(e.Category.length + 1).trimStart() : e.Message;
+    const day = e.Day >= 0 ? "d " + e.Day.toFixed(1) : "";
+    return `<div class="log ${e.Level}${e.Exception ? " hasexc" : ""}">
+      <span class="t">${esc(e.Time)}</span><span class="d">${esc(day)}</span>
+      <span class="lvl ${e.Level}">${esc(e.Level)}</span>
+      <span class="msg">${cat}${esc(msg)}${e.Worker ? '<span class="worker">[worker]</span>' : ""}</span>
+      ${e.Exception ? `<div class="exc">${esc(e.Exception)}</div>` : ""}</div>`;
+  }
+  function renderAll() {
+    const list = $("#logList");
+    const shown = entries.filter(visible);
+    list.innerHTML = shown.length ? shown.map(rowHtml).join("") : '<div class="empty">nenhuma linha com esses filtros</div>';
+    if (follow) list.scrollTop = list.scrollHeight;
+  }
+  function append(newOnes) {
+    const list = $("#logList");
+    const shown = newOnes.filter(visible);
+    if (!shown.length) return;
+    if (list.querySelector(".empty")) list.innerHTML = "";
+    list.insertAdjacentHTML("beforeend", shown.map(rowHtml).join(""));
+    while (list.childElementCount > MAX_ROWS) list.firstElementChild.remove();
+    if (follow) list.scrollTop = list.scrollHeight;
+  }
+  $("#logList").addEventListener("click", ev => { const row = ev.target.closest(".log.hasexc"); if (row) row.classList.toggle("open"); });
+  $("#logList").addEventListener("scroll", () => {
+    const l = $("#logList"); const atEnd = l.scrollHeight - l.scrollTop - l.clientHeight < 20;
+    if (follow !== atEnd) { follow = atEnd; $("#follow").classList.toggle("on", follow); }
+  });
+  document.querySelectorAll(".lv").forEach(x => x.onchange = renderAll);
+  $("#cat").onchange = renderAll;
+  let qTimer; $("#q").oninput = () => { clearTimeout(qTimer); qTimer = setTimeout(() => { buildMatcher(); renderAll(); }, 200); };
+  $("#follow").onclick = () => { follow = !follow; $("#follow").classList.toggle("on", follow); if (follow) renderAll(); };
+  $("#pause").onclick = () => { paused = !paused; $("#pause").classList.toggle("on", paused); $("#pause").textContent = paused ? "continuar" : "pausar"; };
+  $("#clear").onclick = () => send({ type: "clear" });
+
+  // ── Villages ──
+  function renderVillages() {
+    const box = $("#villages");
+    if (!stateData || !stateData.campaign) { box.innerHTML = '<div class="empty">nenhuma campanha carregada</div>'; return; }
+    const q = $("#vq").value.trim().toLowerCase();
+    const vs = stateData.villages.filter(v => !q || JSON.stringify(v).toLowerCase().includes(q));
+    if (!vs.length) { box.innerHTML = '<div class="empty">nenhuma vila com dados do mod</div>'; return; }
+    box.innerHTML = `<div class="cfg src">dia ${stateData.today} · ${stateData.villages.length} vila(s) com dados · ${stateData.activeTotal} projeto(s) ativo(s)</div>` +
+      vs.map(v => `<div class="card"><h3>${esc(v.name)}</h3>
+        <div class="meta">${esc(v.owner)} · Hearth ${v.hearth} · saúde ${v.health}/100 · Hearth pelo mod ${v.hearthDelta >= 0 ? "+" : ""}${v.hearthDelta} · ${esc(v.villageState)} · histórico ${v.history}</div>
+        ${v.projects.map(p => {
+          const st = p.suspended ? '<span class="st susp">SUSPENSO</span>' : `<span class="st ${p.status}">${p.status === "Building" ? "em obra · " + p.daysToComplete + " d" : p.status === "Operating" ? "funcionando" : esc(p.status)}</span>`;
+          const gain = p.status === "Operating" && p.daysToGain > 0 ? ` · renda em ${p.daysToGain} d` : "";
+          return `<div class="proj"><span>#${p.instance} ${esc(p.name)} <span class="src">(${esc(p.investor)})</span></span>${st}
+            <span class="det">pago ${p.paidGold}g / ${p.paidInfluence} inf · ${p.payouts} pagamento(s) · retornou ${p.returned}g${gain}</span></div>`;
+        }).join("") || '<div class="det">sem projetos ativos</div>'}
+        ${v.events.length ? `<div class="det" style="margin-top:4px">eventos: ${v.events.map(e => esc(e.id.replace("villageinvest.", "")) + " há " + e.daysAgo + " d").join(" · ")}</div>` : ""}
+      </div>`).join("");
+  }
+  $("#vq").oninput = renderVillages;
+
+  // ── Config ──
+  function renderConfig() {
+    const q = $("#cq").value.trim().toLowerCase();
+    $("#cfgList").innerHTML = cfgData.filter(s => !q || s.text.toLowerCase().includes(q))
+      .map(s => { const i = s.text.lastIndexOf(" (source:"); return `<div class="cfg">${esc(i > 0 ? s.text.slice(0, i) : s.text)} <span class="src">${esc(i > 0 ? s.text.slice(i) : "")}</span></div>`; }).join("");
+  }
+  $("#cq").oninput = renderConfig;
+
+  // ── Host messages ──
+  if (!host) { $("#status").textContent = "fora do jogo (sem WebView2 host)"; return; }
+  host.addEventListener("message", ev => {
+    const m = ev.data;
+    switch (m.type) {
+      case "logs":
+        refreshMs = m.refreshMs || refreshMs;
+        if (m.entries.length) {
+          lastSeq = m.entries[m.entries.length - 1].Seq;
+          let newCat = false;
+          m.entries.forEach(e => { if (e.Category && !categories.has(e.Category)) { categories.add(e.Category); newCat = true; } });
+          if (newCat) {
+            const sel = $("#cat"), cur = sel.value;
+            sel.innerHTML = '<option value="">todas as categorias</option>' + [...categories].sort().map(c => `<option>${esc(c)}</option>`).join("");
+            sel.value = cur;
+          }
+          entries.push(...m.entries);
+          if (entries.length > MAX_ROWS) entries = entries.slice(entries.length - MAX_ROWS);
+          append(m.entries);
+        }
+        $("#status").textContent = `${entries.length} linha(s) · ${new Date().toLocaleTimeString()}`;
+        break;
+      case "cleared": entries = []; renderAll(); break;
+      case "activity": $("#activityText").textContent = m.text; break;
+      case "state": stateData = m; renderVillages(); break;
+      case "config": cfgData = m.settings; renderConfig(); break;
+      case "error": $("#status").textContent = "erro: " + m.message; break;
+    }
+  });
+
+  // ── Polling ──
+  function tick() {
+    if (!paused) send({ type: "logs", since: lastSeq });
+    if (activeTab === "activity" || activeTab === "state") send({ type: activeTab });
+    setTimeout(tick, Math.max(250, refreshMs));
+  }
+  tick();
+})();
+</script>
+</body>
+</html>

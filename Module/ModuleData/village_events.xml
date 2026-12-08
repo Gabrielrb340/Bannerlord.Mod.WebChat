@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Statecraft: events (risks and opportunities) defined in data.
+  Other mods can ship their own ModuleData/village_events.xml with the same format.
+
+  <Event> attributes:
+    id          unique (a-z 0-9 . _ -). Prefix it with your mod's name.
+    handler     cold | bandits | disaster | generic
+                  cold/bandits/disaster: chance, severity and cooldown come from MCM (Risk.Cold/Bandits/Disaster.*).
+                  disaster: joins the catastrophe pool (ONE base draw per day; the type is drawn by Event.{id}.ChanceMultiplier).
+                  generic: everything comes from the parameters daily_chance, hearth_delta, health_delta, cooldown_days.
+    kind        Risk (default) | Opportunity
+    tags        tags that projects can mitigate (ColdMitigation→cold, BanditMitigation→bandits, DisasterMitigation tag=...).
+    seasons     optional: spring,summer,autumn,winter (empty = all).
+    inBasePool  disaster only: false = never in the base draw; only happens through a DisasterRisk from some project.
+    message     notification text. {VILLAGE} = village name, {AMOUNT} = Hearth actually lost/gained.
+
+  Each <Parameter> becomes an MCM entry (screen "Projetos e eventos"), with min/max mandatory.
+-->
+<VillageEvents>
+
+  <Event id="villageinvest.cold" handler="cold" tags="cold" name="{=vi_e_cold}Frio intenso"
+         message="{=vi_e_cold_msg}O frio castigou {VILLAGE}: -{AMOUNT} de Hearth.">
+    <Parameter id="severity_mult" type="float" default="1" min="0" max="5" name="{=vi_ep_sev}Multiplicador de severidade" hint="{=vi_eh_sev}Multiplica a severidade configurada em Riscos." />
+    <Parameter id="health_loss" type="float" default="2" min="0" max="50" name="{=vi_ep_health}Perda de saúde" hint="{=vi_eh_health}Pontos de saúde (0-100) perdidos por ocorrência." />
+  </Event>
+
+  <Event id="villageinvest.bandits" handler="bandits" tags="bandits" name="{=vi_e_bandits}Ataque de bandidos"
+         message="{=vi_e_bandits_msg}Bandidos atacaram {VILLAGE}: -{AMOUNT} de Hearth.">
+    <Parameter id="severity_mult" type="float" default="1" min="0" max="5" name="{=vi_ep_sev}Multiplicador de severidade" hint="{=vi_eh_sev}Multiplica a severidade configurada em Riscos." />
+    <Parameter id="health_loss" type="float" default="5" min="0" max="50" name="{=vi_ep_health}Perda de saúde" hint="{=vi_eh_health}Pontos de saúde (0-100) perdidos por ocorrência." />
+  </Event>
+
+  <!-- ═══ Catastrophes: base pool (weights = Event.{id}.ChanceMultiplier) ═══ -->
+  <Event id="villageinvest.flood" handler="disaster" tags="flood" seasons="spring,autumn" name="{=vi_e_flood}Enchente"
+         message="{=vi_e_flood_msg}Uma enchente atingiu {VILLAGE}: -{AMOUNT} de Hearth.">
+    <Parameter id="severity_mult" type="float" default="1" min="0" max="5" name="{=vi_ep_sev}Multiplicador de severidade" hint="{=vi_eh_sev}Multiplica a severidade configurada em Riscos." />
+    <Parameter id="health_loss" type="float" default="10" min="0" max="100" name="{=vi_ep_health}Perda de saúde" hint="{=vi_eh_health}Pontos de saúde (0-100) perdidos por ocorrência." />
+  </Event>
+
+  <Event id="villageinvest.drought" handler="disaster" tags="drought" seasons="summer" name="{=vi_e_drought}Seca"
+         message="{=vi_e_drought_msg}A seca castiga {VILLAGE}: -{AMOUNT} de Hearth.">
+    <Parameter id="severity_mult" type="float" default="0.8" min="0" max="5" name="{=vi_ep_sev}Multiplicador de severidade" hint="{=vi_eh_sev}Multiplica a severidade configurada em Riscos." />
+    <Parameter id="health_loss" type="float" default="8" min="0" max="100" name="{=vi_ep_health}Perda de saúde" hint="{=vi_eh_health}Pontos de saúde (0-100) perdidos por ocorrência." />
+  </Event>
+
+  <Event id="villageinvest.fire" handler="disaster" tags="fire" name="{=vi_e_fire}Incêndio"
+         message="{=vi_e_fire_msg}Um incêndio destruiu casas em {VILLAGE}: -{AMOUNT} de Hearth.">
+    <Parameter id="severity_mult" type="float" default="1.2" min="0" max="5" name="{=vi_ep_sev}Multiplicador de severidade" hint="{=vi_eh_sev}Multiplica a severidade configurada em Riscos." />
+    <Parameter id="health_loss" type="float" default="5" min="0" max="100" name="{=vi_ep_health}Perda de saúde" hint="{=vi_eh_health}Pontos de saúde (0-100) perdidos por ocorrência." />
+  </Event>
+
+  <Event id="villageinvest.disease" handler="disaster" tags="disease" name="{=vi_e_disease}Doença"
+         message="{=vi_e_disease_msg}Uma doença se espalha em {VILLAGE}: -{AMOUNT} de Hearth.">
+    <Parameter id="severity_mult" type="float" default="0.7" min="0" max="5" name="{=vi_ep_sev}Multiplicador de severidade" hint="{=vi_eh_sev}Multiplica a severidade configurada em Riscos." />
+    <Parameter id="health_loss" type="float" default="25" min="0" max="100" name="{=vi_ep_health}Perda de saúde" hint="{=vi_eh_health}Pontos de saúde (0-100) perdidos por ocorrência." />
+  </Event>
+
+  <Event id="villageinvest.storm" handler="disaster" tags="storm" name="{=vi_e_storm}Tempestade"
+         message="{=vi_e_storm_msg}Uma tempestade devastou {VILLAGE}: -{AMOUNT} de Hearth.">
+    <Parameter id="severity_mult" type="float" default="0.9" min="0" max="5" name="{=vi_ep_sev}Multiplicador de severidade" hint="{=vi_eh_sev}Multiplica a severidade configurada em Riscos." />
+    <Parameter id="health_loss" type="float" default="5" min="0" max="100" name="{=vi_ep_health}Perda de saúde" hint="{=vi_eh_health}Pontos de saúde (0-100) perdidos por ocorrência." />
+  </Event>
+
+  <!-- Only through a project's DisasterRisk tag="accident" (e.g. mine). -->
+  <Event id="villageinvest.accident" handler="disaster" tags="accident" inBasePool="false" name="{=vi_e_accident}Acidente de trabalho"
+         message="{=vi_e_accident_msg}Um acidente na obra feriu trabalhadores em {VILLAGE}: -{AMOUNT} de Hearth.">
+    <Parameter id="severity_mult" type="float" default="0.5" min="0" max="5" name="{=vi_ep_sev}Multiplicador de severidade" hint="{=vi_eh_sev}Multiplica a severidade configurada em Riscos." />
+    <Parameter id="health_loss" type="float" default="5" min="0" max="100" name="{=vi_ep_health}Perda de saúde" hint="{=vi_eh_health}Pontos de saúde (0-100) perdidos por ocorrência." />
+  </Event>
+
+  <!-- ═══ Opportunity ═══ -->
+  <Event id="villageinvest.good_harvest" handler="generic" kind="Opportunity" tags="harvest" seasons="summer,autumn" name="{=vi_e_harvest}Boa colheita"
+         message="{=vi_e_harvest_msg}Uma colheita farta em {VILLAGE}: +{AMOUNT} de Hearth.">
+    <Parameter id="daily_chance" type="float" default="0.01" min="0" max="1" name="{=vi_ep_chance}Chance diária" hint="{=vi_eh_chance}Chance por vila, por dia, nas estações do evento." />
+    <Parameter id="hearth_delta" type="float" default="5" min="-200" max="200" name="{=vi_ep_hearth}Variação de Hearth" hint="{=vi_eh_hearth}Hearth ganha (ou perdida, se negativa) por ocorrência." />
+    <Parameter id="health_delta" type="float" default="5" min="-100" max="100" name="{=vi_ep_hdelta}Variação de saúde" hint="{=vi_eh_hdelta}Saúde ganha (ou perdida) por ocorrência." />
+    <Parameter id="cooldown_days" type="int" default="30" min="0" max="720" name="{=vi_ep_cd}Intervalo mínimo (dias)" hint="{=vi_eh_cd}Dias mínimos entre duas ocorrências na mesma vila." />
+  </Event>
+
+</VillageEvents>

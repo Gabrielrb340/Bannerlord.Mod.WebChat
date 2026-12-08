@@ -1,0 +1,22 @@
+# Build output
+bin/
+obj/
+*.user
+*.suo
+
+# IDEs
+.vs/
+.idea/
+.vscode/
+
+# Python (build/docs scripts)
+__pycache__/
+*.pyc
+
+# Logs and local runtime data (never commit: may contain prompts or game data)
+*.log
+ai_traffic*
+
+# OS
+Thumbs.db
+Desktop.ini

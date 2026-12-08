@@ -1,0 +1,19 @@
+<!--
+  Statecraft: "Kingdom court" button drawn over the game's kingdom screen. Data source: Statecraft.UI.CourtButtonVM.
+  Only the button takes clicks (the rest of the layer lets them through to the kingdom screen).
+-->
+<Prefab>
+  <Window>
+    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true">
+      <Children>
+        <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="280" SuggestedHeight="52"
+                      HorizontalAlignment="Left" VerticalAlignment="Bottom" MarginLeft="@MarginLeft" MarginBottom="@MarginBottom"
+                      Brush="Popup.Done.Button.NineGrid" Command.Click="ExecuteOpen">
+          <Children>
+            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Brush.FontSize="20" Text="@ButtonText" />
+          </Children>
+        </ButtonWidget>
+      </Children>
+    </Widget>
+  </Window>
+</Prefab>

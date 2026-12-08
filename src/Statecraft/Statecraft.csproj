@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Core of the mod. RULE: this assembly NEVER references MCM, Harmony or any other optional mod.
+    The game loads it even when MCM is missing, so any type from an optional mod here would cause a
+    TypeLoadException. The MCM integration lives in Statecraft.MCM.dll, loaded via reflection.
+  -->
+  <Import Project="..\..\build\GameReferences.props" />
+
+  <PropertyGroup>
+    <AssemblyName>Statecraft</AssemblyName>
+    <RootNamespace>Statecraft</RootNamespace>
+    <OutputType>Library</OutputType>
+    <!-- Module template (SubModule.xml, ModuleData, GUI) copied to the game when deploying. -->
+    <ModuleTemplateDir>$(MSBuildThisFileDirectory)..\..\Module\</ModuleTemplateDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      Dev panel (WebView2). SAME version shipped by AIInfluence (1.0.4078.44): both mods end up in the game's single
+      AppDomain, and same identity means the CLR reuses one copy instead of conflicting. Only the panel's classes touch it.
+    -->
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4078.44" />
+    <!-- Harmony (soft dependency): only Integration/WelfarePatches uses it. Never copied: Bannerlord.Harmony provides it. -->
+    <Reference Include="$(GameModules)/Bannerlord.Harmony/bin/Win64_Shipping_Client/0Harmony.dll">
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Net.Http" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Show the template in the IDE without compiling it. -->
+    <None Include="$(ModuleTemplateDir)**\*" LinkBase="_Module" />
+  </ItemGroup>
+
+  <!-- WebView2 managed DLLs + native loader (same layout the NuGet package uses: runtimes/win-x64/native). WPF is not needed. -->
+  <Target Name="VI_DeployWebView2" AfterTargets="VI_DeployAssembly" Condition="'$(DeployToGame)' == 'true'">
+    <ItemGroup>
+      <_VIWebView2 Include="$(TargetDir)Microsoft.Web.WebView2.Core.dll;$(TargetDir)Microsoft.Web.WebView2.WinForms.dll" />
+      <_VIWebView2Native Include="$(TargetDir)runtimes/win-x64/native/WebView2Loader.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_VIWebView2)" DestinationFolder="$(ModuleDeployBin)" SkipUnchangedFiles="true" ContinueOnError="true" />
+    <Copy SourceFiles="@(_VIWebView2Native)" DestinationFolder="$(ModuleDeployBin)/runtimes/win-x64/native" SkipUnchangedFiles="true" ContinueOnError="true" />
+  </Target>
+
+  <Target Name="VI_DeployModuleTemplate" AfterTargets="VI_DeployAssembly" Condition="'$(DeployToGame)' == 'true'">
+    <ItemGroup>
+      <_VIModuleFile Include="$(ModuleTemplateDir)**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_VIModuleFile)" DestinationFiles="@(_VIModuleFile->'$(ModuleDeployDir)\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <!-- Stamp the version from Directory.Build.props into the deployed SubModule.xml (the template stays as is). -->
+    <XmlPoke XmlInputPath="$(ModuleDeployDir)\SubModule.xml" Query="/Module/Version/@value" Value="v$(ModuleVersion)" />
+    <Message Importance="high" Text="Statecraft: module deployed to $(ModuleDeployDir) (v$(ModuleVersion))" />
+  </Target>
+</Project>

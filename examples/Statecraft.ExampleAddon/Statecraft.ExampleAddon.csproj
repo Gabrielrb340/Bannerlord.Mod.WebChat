@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Example third-party addon. Compiled with the solution to guarantee that the docs/API.md example works,
+    but NEVER deployed to the game (DeployToGame=false).
+  -->
+  <Import Project="..\..\build\GameReferences.props" />
+
+  <PropertyGroup>
+    <AssemblyName>Statecraft.ExampleAddon</AssemblyName>
+    <RootNamespace>Statecraft.ExampleAddon</RootNamespace>
+    <DeployToGame>false</DeployToGame>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- A real addon would reference ...\Modules\Statecraft\bin\Win64_Shipping_Client\Statecraft.dll with Private=false. -->
+    <ProjectReference Include="..\..\src\Statecraft\Statecraft.csproj" Private="false" />
+  </ItemGroup>
+</Project>

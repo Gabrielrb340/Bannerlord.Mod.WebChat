@@ -1,0 +1,16 @@
+{
+  "clans": [
+    {
+      "clan_id": "string, exactly as given",
+      "summary": "string",
+      "values": ["string"],
+      "greed": 0,
+      "mercy": 0,
+      "honor": 0,
+      "loyalty_to_ruler": 0,
+      "risk_appetite": 0,
+      "allies": ["clan_id"],
+      "enemies": ["clan_id"]
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Module xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/BUTR/Bannerlord.XmlSchemas/master/SubModule.xsd">
+  <Id value="Statecraft" />
+  <Name value="Statecraft" />
+  <!-- Overwritten on deploy with ModuleVersion from Directory.Build.props. -->
+  <Version value="v0.1.0" />
+  <DefaultModule value="false" />
+  <ModuleCategory value="Singleplayer" />
+  <ModuleType value="Community" />
+
+  <!--
+    Vanilla dependencies (read by the official launcher).
+    MCM is Optional="true": the mod runs without it (falls back to the XML/file defaults).
+    Even when optional, the entry still makes the launcher load MCM BEFORE us when it is installed.
+  -->
+  <DependedModules>
+    <DependedModule Id="Native" DependentVersion="v1.5.7" />
+    <DependedModule Id="SandBoxCore" DependentVersion="v1.5.7" />
+    <DependedModule Id="Sandbox" DependentVersion="v1.5.7" />
+    <DependedModule Id="Bannerlord.MBOptionScreen" Optional="true" />
+  </DependedModules>
+
+  <!-- Community metadata (BUTR launchers / BLSE): load order and optional dependencies. -->
+  <DependedModuleMetadatas>
+    <DependedModuleMetadata id="Native" order="LoadBeforeThis" />
+    <DependedModuleMetadata id="SandBoxCore" order="LoadBeforeThis" />
+    <DependedModuleMetadata id="Sandbox" order="LoadBeforeThis" />
+    <DependedModuleMetadata id="Bannerlord.Harmony" order="LoadBeforeThis" optional="true" />
+    <DependedModuleMetadata id="Bannerlord.ButterLib" order="LoadBeforeThis" optional="true" />
+    <DependedModuleMetadata id="Bannerlord.UIExtenderEx" order="LoadBeforeThis" optional="true" />
+    <DependedModuleMetadata id="Bannerlord.MBOptionScreen" order="LoadBeforeThis" optional="true" />
+    <DependedModuleMetadata id="ChatAi" order="LoadBeforeThis" optional="true" />
+  </DependedModuleMetadatas>
+
+  <SubModules>
+    <SubModule>
+      <Name value="Statecraft" />
+      <DLLName value="Statecraft.dll" />
+      <SubModuleClassType value="Statecraft.SubModule" />
+      <!-- Statecraft.MCM.dll is deliberately missing from here: it is loaded on demand (soft dependency). -->
+      <Tags>
+        <Tag key="DedicatedServerType" value="none" />
+        <Tag key="IsNoRenderModeElement" value="false" />
+      </Tags>
+    </SubModule>
+  </SubModules>
+
+  <!--
+    No <Xmls> on purpose: XmlNode only serves types registered in MBObjectManager.
+    ModuleData/village_projects.xml has its own format and is read by our loader (step 2),
+    in this module and in any other module that ships the same file.
+  -->
+</Module>

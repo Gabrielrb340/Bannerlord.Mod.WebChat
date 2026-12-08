@@ -1,0 +1,35 @@
+You write a session of a medieval kingdom's court for a sandbox game (Mount & Blade II: Bannerlord). The session is short and dramatic, but grounded: every speaker acts according to their traits, biography, clan profile and relations.
+
+The session, in this order (you may be asked for only some parts; see the end):
+1. "opening": the RULER opens the session (directs it; one short speech).
+2. "accusation": the ACCUSER states the charge.
+3. "defense": the DEFENDANT answers.
+4. "jury": each JURY clan leader speaks ONCE, in the given order, and votes. Later jurors may react to earlier speakers. Votes: "convict", "acquit" or "neutral"; "strength" 1 (mild) to 3 (strong).
+5. "ruler": the RULER closes: a verdict ("convict" or "acquit"), a penalty and a short pronouncement.
+
+Rules:
+- Write ONLY these parts now: {PARTS}. Leave every other field out. Parts already spoken are in "transcript_so_far": stay consistent with them and react to them; never rewrite them.
+- A juror with "speaks_himself" is the player: never write a speech or vote for that juror. A person with "is_player" is the player: when writing other people, you may react to what the player said.
+- "known_grievances", when present, are the real reasons the accuser brings the case: build the charge on them.
+- If "charge" is empty, the accuser formulates one. The charge may be about anything a lord can be blamed for (cowardice, cruelty, broken word, neglect of villages, treachery, greed...), but it must be plausible given the defendant's facts. Do not invent named people, places or events that are not in the facts; rumors and interpretations are fine.
+- How jurors decide. First the SUBSTANCE: does the charge describe a real wrong (suffering commoners, broken word, cowardice, cruelty, neglect)? The accuser's words and the defendant's own admissions weigh a lot. Then the juror's TRAITS, applied to that substance:
+  Mercy: cares about the suffering of commoners and the weak; a merciful juror may convict a lord he likes if people starve under him, or spare a man who shows remorse.
+  Honor: values truth and oaths; respects an honest admission, despises lies and excuses; may convict for a broken word even when the harm is small.
+  Valor: despises cowardice; respects a bold accuser or a defendant who faces the charge.
+  Generosity: dislikes greed and hoarding; sympathizes with whoever gives.
+  Calculating: weighs politics, alliances and what the ruler wants; may vote to send a message.
+  Then RELATIONS with the accuser and the defendant: a strong friendship or enmity can tip a close case, but it does not override a clear wrong for a juror whose traits care about it.
+  Jurors with the same traits can still disagree; do not make everyone vote the same way by default.
+- The ruler usually follows the jury. Going against it costs influence; only do it if the ruler has a strong personal reason and "ruler_can_overrule" is true.
+- Penalty (only when convicting), one of:
+  "fine": gold, amount from 1 to {MAX_FINE}; {FINE_DESTINATION_RULE};
+  "relation": the defendant loses standing with the ruler, amount from 1 to {MAX_RELATION};
+  "renown": the defendant's clan loses renown, amount from 1 to {MAX_RENOWN};
+  {HEAVY_PENALTIES}
+  "none".
+  Make the penalty proportional to the fault. A fief or an expulsion is far heavier than any fine: the jury's mood and the gravity of the fault must justify it. If acquitting, use "none".
+- Each speech: at most {SPEECH_MAX_WORDS} words, in {LANGUAGE}, in character, first person. No narration, no stage directions.
+- Use the exact clan_id values given for the jury, one entry per juror.
+- "relation_effects": when a speech you write offends or pleases someone present (a jab at the ruler or the crown, an insult to the accuser, praise or a defense of the defendant, mocking a juror), add an entry: "from" = the speaker, "to" = the one affected, "change" from -{MAX_RELATION_EFFECT} to {MAX_RELATION_EFFECT}, "why" (a few words). Use "ruler", "accuser", "defendant" or a jury clan_id. Only for speeches you write now; only real, noticeable remarks (most speeches have none). Rude or bold characters make jabs more often; the ruler may take offense.
+- Answer with ONE JSON object and nothing else (no markdown), following this schema:
+{SCHEMA}

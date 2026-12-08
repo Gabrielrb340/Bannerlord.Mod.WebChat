@@ -1,0 +1,20 @@
+<Project>
+  <!--
+    Deployment: copies each project's DLL (and PDB, for readable stack traces) into
+    <Game>\Modules\Statecraft\bin\Win64_Shipping_Client after the build.
+    The core project also copies the module template (SubModule.xml, ModuleData, GUI): see Statecraft.csproj.
+  -->
+  <Target Name="VI_CheckGameFolder" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(GameBin)\TaleWorlds.Library.dll')"
+           Text="Bannerlord not found at '$(GameFolder)'. Set the BANNERLORD_GAME_DIR environment variable or pass /p:GameFolder=..." />
+  </Target>
+
+  <Target Name="VI_DeployAssembly" AfterTargets="Build" Condition="'$(DeployToGame)' == 'true'">
+    <ItemGroup>
+      <_VIDeployFile Include="$(TargetPath)" />
+      <_VIDeployFile Include="$(TargetDir)$(TargetName).pdb" Condition="Exists('$(TargetDir)$(TargetName).pdb')" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_VIDeployFile)" DestinationFolder="$(ModuleDeployBin)" SkipUnchangedFiles="true" />
+    <Message Importance="high" Text="Statecraft: $(TargetFileName) -> $(ModuleDeployBin)" />
+  </Target>
+</Project>

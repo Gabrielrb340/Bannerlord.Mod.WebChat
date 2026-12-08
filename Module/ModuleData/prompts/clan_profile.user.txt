@@ -1,0 +1,3 @@
+Profile each of these clans. Return one entry per clan, using the exact clan_id given.
+
+{CLANS}

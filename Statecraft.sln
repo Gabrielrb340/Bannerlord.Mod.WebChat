@@ -1,0 +1,39 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Statecraft", "src\Statecraft\Statecraft.csproj", "{6D2C3F0A-4B7E-4F7A-9C1E-2A5B8E3D1F01}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Statecraft.MCM", "src\Statecraft.MCM\Statecraft.MCM.csproj", "{6D2C3F0A-4B7E-4F7A-9C1E-2A5B8E3D1F02}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "examples", "examples", "{8E068507-22BD-4047-A268-97341E0CF160}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Statecraft.ExampleAddon", "examples\Statecraft.ExampleAddon\Statecraft.ExampleAddon.csproj", "{4B11C225-B38D-4649-BDFC-C101400E7622}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{6D2C3F0A-4B7E-4F7A-9C1E-2A5B8E3D1F01}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6D2C3F0A-4B7E-4F7A-9C1E-2A5B8E3D1F01}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6D2C3F0A-4B7E-4F7A-9C1E-2A5B8E3D1F01}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6D2C3F0A-4B7E-4F7A-9C1E-2A5B8E3D1F01}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6D2C3F0A-4B7E-4F7A-9C1E-2A5B8E3D1F02}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6D2C3F0A-4B7E-4F7A-9C1E-2A5B8E3D1F02}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6D2C3F0A-4B7E-4F7A-9C1E-2A5B8E3D1F02}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6D2C3F0A-4B7E-4F7A-9C1E-2A5B8E3D1F02}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4B11C225-B38D-4649-BDFC-C101400E7622}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4B11C225-B38D-4649-BDFC-C101400E7622}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4B11C225-B38D-4649-BDFC-C101400E7622}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4B11C225-B38D-4649-BDFC-C101400E7622}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{4B11C225-B38D-4649-BDFC-C101400E7622} = {8E068507-22BD-4047-A268-97341E0CF160}
+	EndGlobalSection
+EndGlobal

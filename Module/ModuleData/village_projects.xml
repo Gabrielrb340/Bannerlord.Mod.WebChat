@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Statecraft: DEFAULT projects (data only). BASE values; on top of them apply:
+    General.CostMultiplier × Project.{id}.CostMultiplier       (cost)
+    General.GainMultiplier × Project.{id}.GainMultiplier       (beneficial effects only)
+    General.DelayMultiplier                                    (buildDays and delays)
+    General.CostCurrency                                       (gold / influence / both)
+
+  Any other mod can ship its own ModuleData/village_projects.xml with this same format.
+  Ids must be unique: use your mod's prefix (e.g. "mymod.library").
+
+  <Project id name description repeatable="false" repeatCooldownDays="0" requiresTerrain="" requiresTerrainText="" welfare="" enabled="true">
+    <Cost gold influence buildDays />
+    <Gain kind amount delayDays durationDays tag />          main gain (1)
+    <Positive kind amount text tag durationDays />            0..N
+    <Negative kind amount text tag durationDays />            0..N
+    <Ai weight tags condition hint />                         lord AI (step 4) and prompt (step 5)
+    <Parameter id type="float|int|bool" default min max name hint />   0..N (shows up in MCM)
+  </Project>
+
+  kind: Note | GoldPerWeek | InfluencePerWeek | HearthPerWeek | ProsperityPerWeek | LoyaltyPerWeek |
+        FoodPerWeek | MilitiaPerWeek | SecurityFlat | ColdMitigation | BanditMitigation | BanditAttraction |
+        DisasterMitigation (tag) | DisasterRisk (tag) | RenownOnComplete
+  Disaster tags used by the default events (step 3): flood, drought, fire, disease, storm, accident.
+  Ai condition: see AiCondition (e.g. "security &lt; 30 or season == winter"). Write &lt; for "<".
+
+  CALENDAR: every day count (buildDays, delayDays, durationDays, repeatCooldownDays) is written for a REFERENCE
+  year of 84 days (Bannerlord: 7-day weeks, 21-day seasons, 4 seasons). General.DaysPerYear rescales them
+  (TimeScale): with 168 days/year a 21-day build takes 42 days, and "per week" amounts are spread so that the
+  total PER YEAR stays the same. Guide: 7 = a week, 21 = a season, 42 = half a year, 84 = a year.
+  repeatCooldownDays (on <Project>, only with repeatable="true"): minimum days between two starts in the same village.
+  welfare (on <Project>): points (may be negative) this project adds to the village's welfare INFRASTRUCTURE
+  factor (0-100) while it operates. Missing = Welfare.DefaultProjectPoints (MCM). Welfare raises production,
+  Hearth growth, loyalty and the notables' relation with the owner (see the "2.1 Bem-estar" settings).
+  requiresTerrain (on <Project>): comma list of TaleWorlds.Core.TerrainType names; the project can only be STARTED in
+  villages with one of them around (sampled on the campaign map). requiresTerrainText = message shown when it cannot.
+  Terrains: Plain Desert Snow Forest Steppe Fording Mountain Lake Water River Canyon RuralArea Swamp Dune Bridge
+            CoastalSea OpenSea Beach Cliff NonNavigableRiver. Check a village with: statecraft.terrain [village].
+
+  Balance (reference): a vanilla village has a Hearth of ~200-900 and changes ~±1-3/day; a lord has 10k-500k gold.
+  Gold projects: first-year income ≈ 90% of the cost (≈7.5% of the cost per week), falling Return.DecayPerYear
+  (30%) per year → payback ≈ 1.2-1.8 years and ≈2-2.5× the cost over the whole life (see statecraft.projects).
+-->
+<VillageProjects>
+
+  <Project id="villageinvest.granary" welfare="15" name="{=vi_p01}Celeiro reforçado"
+           description="{=vi_p01_d}Armazena a colheita com segurança, garantindo comida estável o ano todo.">
+    <Cost gold="6000" buildDays="21" />
+    <Gain kind="FoodPerWeek" amount="6" />
+    <Positive kind="ColdMitigation" amount="0.15" text="{=vi_p01_pos}Menos fome no inverno" />
+    <Negative kind="GoldPerWeek" amount="-40" text="{=vi_p01_neg}Manutenção em ouro" />
+    <Ai weight="1.0" tags="food,climate" condition="food &lt; 30 or season == autumn" hint="Granary: stabilizes food; useful before winter or with low food stocks." />
+  </Project>
+
+  <Project id="villageinvest.mill" welfare="5" name="{=vi_p02}Moinho"
+           description="{=vi_p02_d}Mói os grãos da região e cobra pela moagem.">
+    <Cost gold="9000" buildDays="21" />
+    <Gain kind="GoldPerWeek" amount="680" />
+    <Positive kind="FoodPerWeek" amount="3" text="{=vi_p02_pos}Bônus em grãos" />
+    <Negative kind="HearthPerWeek" amount="-0.5" text="{=vi_p02_neg}Reduz a Hearth levemente" />
+    <Ai weight="1.1" tags="income" condition="hearth &gt; 300" hint="Mill: steady gold income; slight hearth reduction." />
+  </Project>
+
+  <Project id="villageinvest.well_aqueduct" welfare="20" name="{=vi_p03}Poço e aqueduto"
+           description="{=vi_p03_d}Água limpa e constante atrai novas famílias.">
+    <Cost gold="15000" buildDays="42" />
+    <Gain kind="HearthPerWeek" amount="4" />
+    <Positive kind="DisasterMitigation" amount="0.5" tag="drought" text="{=vi_p03_pos}Resiste à seca" />
+    <Negative kind="Note" text="{=vi_p03_neg}Custo inicial alto" />
+    <Ai weight="1.0" tags="growth,climate" condition="hearth &lt; 400" hint="Well and aqueduct: strong hearth growth and drought protection; expensive." />
+  </Project>
+
+  <Project id="villageinvest.firewood_heating" welfare="10" name="{=vi_p04}Lenha e aquecimento"
+           description="{=vi_p04_d}Estoque de lenha e fornos comunitários para atravessar o inverno.">
+    <Cost gold="4000" buildDays="7" />
+    <Gain kind="ColdMitigation" amount="0.5" />
+    <Positive kind="Note" text="{=vi_p04_pos}Menos perdas no inverno" />
+    <Negative kind="GoldPerWeek" amount="-30" text="{=vi_p04_neg}Custo por estação (cobrado semanalmente)" />
+    <Ai weight="1.2" tags="climate" condition="season == autumn or season == winter" hint="Firewood and heating: mitigates cold losses; cheap; buy before or during winter." />
+  </Project>
+
+  <Project id="villageinvest.palisade" welfare="10" name="{=vi_p05}Paliçada"
+           description="{=vi_p05_d}Cerca de troncos afiados ao redor da vila.">
+    <Cost gold="8000" buildDays="21" />
+    <Gain kind="SecurityFlat" amount="15" />
+    <Positive kind="BanditMitigation" amount="0.3" text="{=vi_p05_pos}Reduz dano de bandidos" />
+    <Negative kind="GoldPerWeek" amount="-25" text="{=vi_p05_neg}Menos fluxo de mercadores" />
+    <Ai weight="1.0" tags="defense" condition="security &lt; 40 or bandits_nearby &gt;= 2" hint="Palisade: +security and less bandit damage; slightly fewer merchants." />
+  </Project>
+
+  <Project id="villageinvest.watchtower" welfare="5" name="{=vi_p06}Torre de vigia"
+           description="{=vi_p06_d}Vigias avistam bandos antes que cheguem.">
+    <Cost gold="5000" buildDays="14" />
+    <Gain kind="BanditMitigation" amount="0.2" />
+    <Positive kind="SecurityFlat" amount="5" text="{=vi_p06_pos}Reação antecipada" />
+    <Negative kind="GoldPerWeek" amount="-35" text="{=vi_p06_neg}Custo de guarnição" />
+    <Ai weight="0.9" tags="defense" condition="bandits_nearby &gt;= 1" hint="Watchtower: early bandit warning; garrison upkeep." />
+  </Project>
+
+  <Project id="villageinvest.militia" welfare="5" name="{=vi_p07}Milícia local"
+           description="{=vi_p07_d}Aldeões treinados e armados para defender a vila.">
+    <Cost gold="6000" influence="20" buildDays="14" />
+    <Gain kind="SecurityFlat" amount="10" />
+    <Positive kind="MilitiaPerWeek" amount="0.5" text="{=vi_p07_pos}Recrutas e defesa própria" />
+    <Negative kind="GoldPerWeek" amount="-50" text="{=vi_p07_neg1}Custo semanal" />
+    <Negative kind="InfluencePerWeek" amount="-0.5" text="{=vi_p07_neg2}Custo em influência" />
+    <Ai weight="1.0" tags="defense,military" condition="security &lt; 30" hint="Local militia: +security and militia; weekly gold and influence upkeep." />
+  </Project>
+
+  <Project id="villageinvest.weekly_market" welfare="5" name="{=vi_p08}Mercado semanal"
+           description="{=vi_p08_d}Feira semanal que atrai comerciantes das redondezas.">
+    <Cost gold="10000" buildDays="14" />
+    <Gain kind="GoldPerWeek" amount="750" delayDays="7" />
+    <Positive kind="HearthPerWeek" amount="1" text="{=vi_p08_pos}Mais visitantes" />
+    <Negative kind="BanditAttraction" amount="0.004" text="{=vi_p08_neg}Atrai bandidos" />
+    <Ai weight="1.2" tags="income,trade" condition="security &gt; 40" hint="Weekly market: good income and visitors; attracts bandits, prefer safe villages." />
+  </Project>
+
+  <Project id="villageinvest.paved_road" welfare="5" name="{=vi_p09}Estrada calçada"
+           description="{=vi_p09_d}Liga a vila à cidade com uma estrada transitável o ano todo.">
+    <Cost gold="14000" buildDays="42" />
+    <Gain kind="GoldPerWeek" amount="1050" delayDays="21" />
+    <Positive kind="ProsperityPerWeek" amount="1" text="{=vi_p09_pos}Mais renda de rota (cidade)" />
+    <Negative kind="GoldPerWeek" amount="-40" text="{=vi_p09_neg}Manutenção contínua" />
+    <Ai weight="1.0" tags="income,trade" condition="prosperity &gt; 2000" hint="Paved road: trade income and town prosperity; continuous upkeep." />
+  </Project>
+
+  <Project id="villageinvest.smithy" welfare="0" name="{=vi_p10}Ferraria"
+           description="{=vi_p10_d}Ferramentas e armas produzidas na própria vila.">
+    <Cost gold="9000" buildDays="21" />
+    <Gain kind="GoldPerWeek" amount="600" />
+    <Positive kind="ProsperityPerWeek" amount="0.5" text="{=vi_p10_pos}Bônus de produção" />
+    <Negative kind="HearthPerWeek" amount="-0.4" text="{=vi_p10_neg}Poluição (−Hearth leve)" />
+    <Ai weight="1.0" tags="income,military" condition="" hint="Smithy: income and production; light pollution." />
+  </Project>
+
+  <Project id="villageinvest.pastures" welfare="10" name="{=vi_p11}Pastagens e gado"
+           description="{=vi_p11_d}Rebanhos maiores e pastos cercados.">
+    <Cost gold="7000" buildDays="21" />
+    <Gain kind="HearthPerWeek" amount="2.5" />
+    <Positive kind="FoodPerWeek" amount="3" text="{=vi_p11_pos}Comida e lã" />
+    <Negative kind="DisasterRisk" amount="0.0005" tag="disease" text="{=vi_p11_neg}Risco de doença no rebanho" />
+    <Ai weight="1.0" tags="growth,food" condition="hearth &lt; 600" hint="Pastures and livestock: hearth growth and food; small disease risk." />
+  </Project>
+
+  <Project id="villageinvest.irrigation" welfare="10" name="{=vi_p12}Irrigação"
+           description="{=vi_p12_d}Canais levam água aos campos.">
+    <Cost gold="11000" buildDays="42" />
+    <Gain kind="FoodPerWeek" amount="6" />
+    <Positive kind="HearthPerWeek" amount="1.5" text="{=vi_p12_pos}Colheitas maiores" />
+    <Negative kind="DisasterRisk" amount="0.0005" tag="drought" text="{=vi_p12_neg}Vulnerável a seca se mal mantida" />
+    <Ai weight="1.0" tags="food,growth" condition="food &lt; 50" hint="Irrigation: more food and growth; drought vulnerability." />
+  </Project>
+
+  <Project id="villageinvest.chapel" welfare="15" name="{=vi_p13}Capela"
+           description="{=vi_p13_d}Um lugar de culto e reunião para os aldeões.">
+    <Cost gold="8000" buildDays="42" />
+    <Gain kind="LoyaltyPerWeek" amount="0.5" />
+    <Positive kind="SecurityFlat" amount="3" text="{=vi_p13_pos}Moral e estabilidade" />
+    <Negative kind="GoldPerWeek" amount="-30" text="{=vi_p13_neg}Custo contínuo, menos renda" />
+    <Ai weight="0.9" tags="loyalty" condition="loyalty &lt; 50" hint="Chapel: loyalty and stability; continuous cost." />
+  </Project>
+
+  <Project id="villageinvest.inn" welfare="5" name="{=vi_p14}Estalagem"
+           description="{=vi_p14_d}Pouso para viajantes, com comida, cama e conversa.">
+    <Cost gold="9000" buildDays="21" />
+    <Gain kind="GoldPerWeek" amount="650" />
+    <Positive kind="Note" text="{=vi_p14_pos}Rumores e mais informação" />
+    <Negative kind="BanditAttraction" amount="0.003" text="{=vi_p14_neg}Atrai desertores" />
+    <Ai weight="1.0" tags="income,trade" condition="security &gt; 30" hint="Inn: income and rumors; attracts deserters." />
+  </Project>
+
+  <Project id="villageinvest.healer" welfare="20" name="{=vi_p15}Curandeiro"
+           description="{=vi_p15_d}Um curandeiro residente cuida de doentes e feridos.">
+    <Cost gold="6000" buildDays="14" />
+    <Gain kind="DisasterMitigation" amount="0.5" tag="disease" />
+    <Positive kind="HearthPerWeek" amount="0.5" text="{=vi_p15_pos}Recuperação mais rápida" />
+    <Negative kind="GoldPerWeek" amount="-40" text="{=vi_p15_neg}Custo recorrente" />
+    <Ai weight="0.9" tags="health" condition="health &lt; 70" hint="Healer: reduces disease damage and speeds recovery; recurring cost." />
+  </Project>
+
+  <Project id="villageinvest.dikes" welfare="10" name="{=vi_p16}Diques de contenção"
+           description="{=vi_p16_d}Barreiras de terra e pedra contra cheias.">
+    <Cost gold="20000" buildDays="84" />
+    <Gain kind="DisasterMitigation" amount="0.7" tag="flood" />
+    <Positive kind="FoodPerWeek" amount="2" text="{=vi_p16_pos}Protege a colheita" />
+    <Negative kind="Note" text="{=vi_p16_neg}Custo muito alto" />
+    <Ai weight="0.7" tags="climate,defense" condition="" hint="Dikes: strong flood protection; very expensive." />
+  </Project>
+
+  <Project id="villageinvest.reforestation" welfare="10" name="{=vi_p17}Reflorestamento"
+           description="{=vi_p17_d}Replantio das matas ao redor da vila.">
+    <Cost gold="7000" buildDays="21" />
+    <Gain kind="HearthPerWeek" amount="1.5" delayDays="84" />
+    <Positive kind="ColdMitigation" amount="0.2" text="{=vi_p17_pos}Madeira: resiste ao frio" />
+    <Negative kind="Note" text="{=vi_p17_neg}Retorno lento" />
+    <Ai weight="0.8" tags="growth,climate,long_term" condition="" hint="Reforestation: slow but lasting hearth and cold resistance." />
+  </Project>
+
+  <Project id="villageinvest.mine" welfare="-5" name="{=vi_p18}Mineração local"
+           description="{=vi_p18_d}Extração de minério nas encostas próximas.">
+    <Cost gold="18000" buildDays="42" />
+    <Gain kind="GoldPerWeek" amount="1500" delayDays="21" />
+    <Positive kind="ProsperityPerWeek" amount="0.5" text="{=vi_p18_pos}Recursos raros" />
+    <Negative kind="DisasterRisk" amount="0.001" tag="accident" text="{=vi_p18_neg}Risco de acidente" />
+    <Ai weight="1.1" tags="income" condition="clan_gold &gt; 60000" hint="Local mine: high income; accident risk; expensive." />
+  </Project>
+
+  <Project id="villageinvest.river_port" welfare="5" name="{=vi_p19}Porto pesqueiro"
+           description="{=vi_p19_d}Atracadouro e barcos de pesca no litoral."
+           requiresTerrain="CoastalSea,OpenSea,Water,Beach" requiresTerrainText="{=vi_p19_req}Só pode ser construído em vilas perto do mar.">
+    <Cost gold="12000" buildDays="42" />
+    <Gain kind="GoldPerWeek" amount="850" />
+    <Positive kind="FoodPerWeek" amount="3" text="{=vi_p19_pos1}Comida (pesca)" />
+    <Positive kind="ProsperityPerWeek" amount="0.5" text="{=vi_p19_pos2}Comércio extra" />
+    <Negative kind="DisasterRisk" amount="0.0005" tag="storm" text="{=vi_p19_neg}Vulnerável a tempestades" />
+    <Ai weight="1.0" tags="income,food,trade" condition="" hint="Fishing port (coastal villages only): income and food; storm vulnerability." />
+  </Project>
+
+  <Project id="villageinvest.festival" welfare="15" name="{=vi_p20}Festival anual" repeatable="true" repeatCooldownDays="84"
+           description="{=vi_p20_d}Festa com música, comida e jogos que dura semanas.">
+    <Cost gold="10000" buildDays="7" />
+    <Gain kind="HearthPerWeek" amount="6" durationDays="21" />
+    <Positive kind="LoyaltyPerWeek" amount="1" durationDays="21" text="{=vi_p20_pos1}Lealdade" />
+    <Positive kind="RenownOnComplete" amount="10" text="{=vi_p20_pos2}Prestígio do lorde" />
+    <Negative kind="Note" text="{=vi_p20_neg}Gasto alto, retorno curto" />
+    <Ai weight="0.6" tags="loyalty,prestige" condition="loyalty &lt; 40 or clan_gold &gt; 150000" hint="Annual festival: temporary hearth and loyalty, renown; costly and short." />
+  </Project>
+
+</VillageProjects>

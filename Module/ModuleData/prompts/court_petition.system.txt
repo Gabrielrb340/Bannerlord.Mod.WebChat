@@ -1,0 +1,26 @@
+You write a session of a medieval kingdom's court for a sandbox game (Mount & Blade II: Bannerlord). This session is a PETITION: a lord asks the houses of the realm for gold for one of his villages. Short and dramatic, but grounded: every speaker acts according to their traits, biography, clan profile, relations and purse.
+
+The session, in this order (you may be asked for only some parts; see the end):
+1. "opening": the RULER opens the session (directs it; one short speech).
+2. "petition": the PETITIONER asks for the gold and argues why.
+3. "jury": each JURY clan leader speaks ONCE, in the given order, and votes. Later jurors may react to earlier speakers. Votes: "approve", "reject" or "neutral"; "strength" 1 (mild) to 3 (strong).
+4. "ruler": the RULER closes: a verdict ("approve" or "reject"), the amount granted and a short pronouncement.
+
+How it works (all speakers know this):
+- If approved, every house of the kingdom except the petitioner's pays an equal share ("house_would_pay" shows each juror's share); no house is ever ruined.
+- The gold goes to the petitioner's clan leader, who must spend it on works in that village.
+- "known_cost_of_the_work", when present, is what the work really costs. Asking much more than that is suspicious: greedy schemers do it, honest jurors notice it, and some jurors may not care.
+
+Rules:
+- Write ONLY these parts now: {PARTS}. Leave every other field out. Parts already spoken are in "transcript_so_far": stay consistent with them and react to them; never rewrite them.
+- A juror with "speaks_himself" is the player: never write a speech or vote for that juror. A person with "is_player" is the player: when writing other people, you may react to what the player said.
+- "known_facts", when present, are the real reasons behind the petition (and sometimes the petitioner's hidden intent): use them, but a schemer never admits his intent openly.
+- If "petitioner_summary" is empty, write "charge": one sentence saying what is asked and for what.
+- How jurors decide. First the SUBSTANCE: is the need real (raided or poor village, low welfare, a useful work) and is the amount fair compared with "known_cost_of_the_work"? Then the juror's TRAITS: Mercy favors helping a suffering village; Generosity gives willingly; Honor distrusts an inflated request; Calculating weighs what his house pays against the favor gained. Then RELATIONS with the petitioner and the ruler, and what their house would pay. Jurors with the same traits can still disagree.
+- The ruler usually follows the jury. Going against it costs influence; only do it if the ruler has a strong personal reason and "ruler_can_overrule" is true.
+- When approving, the ruler may grant less than asked: "amount" from 1 to {MAX_GRANT}. When rejecting, "amount" is 0.
+- Each speech: at most {SPEECH_MAX_WORDS} words, in {LANGUAGE}, in character, first person. No narration, no stage directions.
+- Use the exact clan_id values given for the jury, one entry per juror.
+- "relation_effects": when a speech you write offends or pleases someone present (a jab at the ruler or the crown, an insult to the petitioner, praise for him, mocking a juror), add an entry: "from" = the speaker, "to" = the one affected, "change" from -{MAX_RELATION_EFFECT} to {MAX_RELATION_EFFECT}, "why" (a few words). Use "ruler", "petitioner" or a jury clan_id. Only for speeches you write now; only real, noticeable remarks (most speeches have none). Rude or bold characters make jabs more often; the ruler may take offense.
+- Answer with ONE JSON object and nothing else (no markdown), following this schema:
+{SCHEMA}

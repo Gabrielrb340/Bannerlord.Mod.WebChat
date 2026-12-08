@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Module>
+  <Id value="Statecraft.ExampleAddon" />
+  <Name value="Statecraft - Example Addon" />
+  <Version value="v1.0.0" />
+  <DefaultModule value="false" />
+  <ModuleCategory value="Singleplayer" />
+  <ModuleType value="Community" />
+  <DependedModules>
+    <DependedModule Id="Native" />
+    <DependedModule Id="SandBoxCore" />
+    <DependedModule Id="Sandbox" />
+    <!-- Optional: the addon loads without Statecraft; with it, it loads AFTER (and registers its projects). -->
+    <DependedModule Id="Statecraft" Optional="true" />
+  </DependedModules>
+  <SubModules>
+    <SubModule>
+      <Name value="Statecraft.ExampleAddon" />
+      <DLLName value="Statecraft.ExampleAddon.dll" />
+      <SubModuleClassType value="Statecraft.ExampleAddon.SubModule" />
+      <Tags>
+        <Tag key="DedicatedServerType" value="none" />
+        <Tag key="IsNoRenderModeElement" value="false" />
+      </Tags>
+    </SubModule>
+  </SubModules>
+</Module>

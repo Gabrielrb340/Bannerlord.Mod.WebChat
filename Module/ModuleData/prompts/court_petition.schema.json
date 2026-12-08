@@ -1,0 +1,16 @@
+{
+  "charge": "only if petitioner_summary is empty: one sentence, what is asked and for what",
+  "opening": "ruler's opening speech",
+  "petition": "petitioner's speech",
+  "jury": [
+    { "clan_id": "exactly as given", "speech": "string", "vote": "approve | reject | neutral", "strength": 2 }
+  ],
+  "ruler": {
+    "verdict": "approve | reject",
+    "amount": 0,
+    "pronouncement": "ruler's closing speech"
+  },
+  "relation_effects": [
+    { "from": "ruler | petitioner | clan_id", "to": "ruler | petitioner | clan_id", "change": -2, "why": "a few words" }
+  ]
+}
